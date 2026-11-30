@@ -1,0 +1,132 @@
+---
+import Layout from '@/layouts/Layout.astro';
+
+const title = 'Mend: A Calm Word Puzzle With No Timer — How to Play — Typpy';
+const description = 'Mend is a free word puzzle with no timer: words are broken into pieces, and you type the ones you can rebuild. How to play, tips and FAQ. No sign-up.';
+const url = 'https://typpy.online/mend/';
+const keywords = 'mend word puzzle, calm word game, broken word puzzle, word pieces game, relaxing word game no timer, zen word game, word puzzle online free';
+
+const steps = [
+  'Open Mend and a board of word pieces appears. Each batch has 12 hidden words, and every word has been cut into 2 to 4 pieces of at least two letters.',
+  'The pieces from all 12 words are mixed together and spread across the board, so neighbouring pieces usually belong to different words.',
+  'Look for pieces that fit together, such as "lan" and "tern", and type the whole word into the box at the bottom.',
+  'There is no Enter key to press. The moment you type a correct word, its pieces glow, slide together, hold for a moment, and drift away.',
+  'Keep going until the bar at the top is full and the board is empty. Mend then shows a quiet "mended" screen, and you can start another batch with new words.'
+];
+
+const tips = [
+  ['Start with the pieces that look like word endings', 'Pieces such as "tion", "ing", "fly" or "ball" are easy to spot, and each one points to a small set of words.'],
+  ['Each word is used once', 'The pieces of one word are never reused for another. Once you mend a word, those pieces are gone, which makes the rest of the board easier.'],
+  ['Use Hint when you are stuck', 'Hint softly pulses every piece of one unsolved word. It is not counted and it does not change anything, so use it as often as you like.'],
+  ['Mix up the pieces for a fresh view', 'The shuffle button rearranges the board. A new layout often shows a pairing you had missed.']
+];
+
+const faqs = [
+  ['What is Mend?', 'Mend is a free word puzzle that runs in your browser. Words are broken into pieces and scattered on a board, and you rebuild them by typing the full word. There is no timer, no score and no game over.'],
+  ['How do I play Mend?', 'Look at the pieces, work out a word they could make, and type it. If it is one of the 12 words in the batch, its pieces gather and drift away. When all 12 are mended, the board is clear.'],
+  ['Do I have to press Enter?', 'No. A correct word is accepted as soon as you finish typing it. Enter only matters if you typed something that does not fit, which shows a short note.'],
+  ['Is there a timer or a score?', 'No. Mend has no clock, no points and no ranking. The only progress marker is the bar at the top, and the end of a batch is simply an empty board.'],
+  ['Can I type any English word?', 'No. Only the 12 words hidden in the current batch count, and they come from a curated list of everyday words such as lighthouse, strawberry and waterfall. A real word that is not in the batch is politely refused.'],
+  ['What does the Hint button do?', 'It pulses the pieces of one unsolved word for a few seconds. Hints are not counted, so there is nothing to lose by asking.'],
+  ['Does it work on a phone?', 'Yes. The board and the input fit a phone screen, and the keyboard does not cover the box. A physical keyboard is more comfortable for longer batches.'],
+  ['Does Mend save my progress or collect my data?', 'No. Nothing is saved between visits and there is no account. Each batch is random, so a new visit starts a fresh batch.'],
+  ['Is Mend free?', 'Yes. There is no sign-up. Typpy is supported by ads.']
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title.split(' — ')[0],
+    description,
+    url,
+    inLanguage: 'en',
+    about: { '@type': 'VideoGame', name: 'Mend', url: 'https://typpy.online/games/mend/' }
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: 'How to play Mend',
+    step: steps.map((text, i) => ({ '@type': 'HowToStep', position: i + 1, text }))
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } }))
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://typpy.online' },
+      { '@type': 'ListItem', position: 2, name: 'Games', item: 'https://typpy.online/games/' },
+      { '@type': 'ListItem', position: 3, name: 'Mend: how to play', item: url }
+    ]
+  }
+];
+---
+
+<Layout title={title} description={description} url={url} keywords={keywords} schema={schema}>
+  <main class="flex-grow w-full px-6 md:px-12 py-section">
+    <div class="max-w-3xl mx-auto pt-16 md:pt-24 space-y-12">
+      <header>
+        <p class="text-sm uppercase tracking-[0.28em] text-on-surface-variant mb-4">Piece the words back together</p>
+        <h1 class="text-4xl md:text-6xl font-black tracking-tight text-on-surface mb-6 leading-[1]">
+          Mend, a word puzzle <span class="text-brand-red italic">with no timer</span>
+        </h1>
+        <p class="text-lg text-on-surface font-semibold leading-relaxed mb-4">
+          Mend is a free, calm word puzzle: words have been broken into pieces and scattered on a board, and you type the words you can rebuild. Each one glows, comes together and drifts away. No clock, no score, no account.
+        </p>
+        <p class="text-lg md:text-xl text-on-surface-variant leading-relaxed mb-8">
+          It is a quiet vocabulary puzzle for a few unhurried minutes, and it works on a phone.
+        </p>
+        <a href="/games/mend/" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-brand-red text-white font-bold shadow-md hover:-translate-y-0.5 transition-transform">
+          <span class="material-symbols-outlined text-[18px]">play_arrow</span>
+          Play Mend
+        </a>
+      </header>
+
+      <section>
+        <h2 class="text-2xl font-bold tracking-tight mb-4">How to play Mend</h2>
+        <ol class="space-y-3 text-on-surface-variant leading-relaxed list-decimal pl-6">
+          {steps.map(s => <li>{s}</li>)}
+        </ol>
+      </section>
+
+      <section>
+        <h2 class="text-2xl font-bold tracking-tight mb-4">A sample word</h2>
+        <p class="text-on-surface-variant leading-relaxed">
+          Say the board shows the pieces <strong class="text-on-surface">light</strong>, <strong class="text-on-surface">hou</strong> and <strong class="text-on-surface">se</strong>, among many others. They fit together as <strong class="text-on-surface">lighthouse</strong>. Type it, and the three pieces glow, slide into one row, pause so you can read the finished word, then fade upward. The progress bar moves one step, and the board has three fewer pieces.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-2xl font-bold tracking-tight mb-4">Tips for mending faster</h2>
+        <div class="space-y-5">
+          {tips.map(([h, p]) => (
+            <div>
+              <h3 class="font-bold text-on-surface mb-1">{h}</h3>
+              <p class="text-on-surface-variant leading-relaxed">{p}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <h2 class="text-2xl font-bold tracking-tight mb-4">Questions</h2>
+        <div class="space-y-6">
+          {faqs.map(([q, a]) => (
+            <div>
+              <h3 class="font-bold text-on-surface mb-1">{q}</h3>
+              <p class="text-on-surface-variant leading-relaxed">{a}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <p class="text-on-surface-variant leading-relaxed">
+        More calm games are in the <a class="text-brand-red font-semibold" href="/games/">games catalogue</a>, including <a class="text-brand-red font-semibold" href="/tidy/">Tidy</a>, a typing game with no timer, and <a class="text-brand-red font-semibold" href="/words-and-ladders/">Words and Ladders</a>.
+      </p>
+    </div>
+  </main>
+</Layout>
