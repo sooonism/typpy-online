@@ -1,0 +1,585 @@
+---
+const title = 'Mend — Calm Word Puzzle, No Timer — Typpy';
+const description = 'Mend: a quiet word puzzle with no timer. Broken words are scattered as pieces; type the words you can rebuild and watch them come together. Free, no signup.';
+const keywords = 'mend, word puzzle, calm word game, relaxing typing game, no timer word game, zen word game, typing game online';
+const url = 'https://typpy.online/games/mend/';
+const image = 'https://typpy.online/og/default.png';
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'VideoGame',
+    name: 'Mend',
+    description,
+    url,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    applicationCategory: 'Casual Word Game',
+    operatingSystem: 'Web',
+    author: { '@type': 'Organization', name: 'Typpy' },
+    publisher: { '@type': 'Organization', name: 'Typpy' },
+    genre: 'Puzzle',
+    datePublished: '2026-11-30'
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://typpy.online' },
+      { '@type': 'ListItem', position: 2, name: 'Games', item: 'https://typpy.online/games/' },
+      { '@type': 'ListItem', position: 3, name: 'Mend', item: url }
+    ]
+  }
+];
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="keywords" content={keywords} />
+<link rel="canonical" href={url} />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Typpy" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={url} />
+<meta property="og:image" content={image} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={image} />
+
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />
+<style is:global>
+  :root{
+    --ink:#6d5f4e;
+    --ink-soft:#8a7a66;
+    --edge:#e0d5c3;
+    --accent:rgb(206,106,58);
+    --sage:#8fa86f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh;min-height:100dvh;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(circle at top,#faf6ef,#efe7da 60%,#e6dbcb) fixed;
+    padding:56px 18px 24px;
+    display:flex;justify-content:center;
+  }
+  .back-link{
+    position:fixed;top:14px;left:14px;z-index:10;
+    font:500 12px system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:#8a7a66;text-decoration:none;letter-spacing:.04em;
+    padding:6px 10px;border-radius:999px;opacity:.45;transition:opacity .2s;
+  }
+  .back-link:hover{opacity:1}
+  html.framed .back-link{display:none}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .app{width:min(940px,100%);display:flex;flex-direction:column;gap:14px}
+
+  /* ---------- header ---------- */
+  .head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+  .title{margin:0 0 4px;font-size:clamp(22px,4vw,32px);font-weight:700;color:#4a3f31}
+  .sub{margin:0;color:var(--ink-soft);font-size:.9rem;line-height:1.5;max-width:520px}
+  .head-actions{display:flex;gap:8px;flex:none}
+  .icon-btn{
+    background:rgba(250,246,239,.7);border:1px solid var(--edge);border-radius:12px;
+    width:42px;height:42px;font-size:1.05rem;cursor:pointer;color:var(--ink);
+    transition:background .2s;flex:none;padding:0;
+  }
+  .icon-btn:hover{background:#faf6ef}
+
+  /* ---------- progress ---------- */
+  .bar-wrap{height:7px;border-radius:99px;background:#e6dbcb;overflow:hidden}
+  .bar{
+    height:100%;width:0%;border-radius:99px;
+    background:linear-gradient(90deg,var(--sage),var(--accent));
+    transition:width .6s cubic-bezier(.4,0,.2,1);
+  }
+  .meta{font-size:.8rem;color:var(--ink-soft);letter-spacing:.02em}
+
+  /* ---------- board ---------- */
+  .board{
+    display:flex;flex-wrap:wrap;align-content:flex-start;
+    min-height:250px;padding:14px 12px;border-radius:20px;
+    background:#faf6ef;border:1px solid var(--edge);
+    box-shadow:0 12px 40px rgba(110,90,60,.12);
+    transition:opacity .3s ease;position:relative;
+  }
+  .board.fading{opacity:.15}
+
+  /* ---------- tiles ---------- */
+  .tile{
+    margin:7px;padding:.55em 1.05em;border-radius:12px;
+    background:#fffdf9;border:1px solid var(--edge);color:#4a3f31;
+    font-family:ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace;
+    font-size:1.06rem;letter-spacing:.05em;white-space:nowrap;overflow:hidden;
+    cursor:default;user-select:none;
+    box-shadow:0 1px 0 rgba(190,168,146,.5),0 8px 16px -12px rgba(120,90,70,.6);
+    transform:rotate(var(--rot,0deg)) translateY(var(--dy,0px));
+    animation:pop .5s ease backwards;
+    transition:transform .45s ease,opacity .4s ease,background .3s ease,border-color .3s ease,box-shadow .35s ease;
+  }
+  @keyframes pop{
+    from{opacity:0;transform:rotate(var(--rot,0deg)) translateY(var(--dy,0px)) scale(.92)}
+    to{opacity:1;transform:rotate(var(--rot,0deg)) translateY(var(--dy,0px)) scale(1)}
+  }
+  .tile.solved-hi{
+    border-color:var(--sage);background:#f1f5e6;color:#3f5f3a;
+    box-shadow:0 0 0 3px rgba(143,168,111,.35),0 14px 28px -14px rgba(90,130,70,.6);
+    transform:rotate(0deg) translateY(-3px) scale(1.05);z-index:40;
+  }
+  .tile.dim{opacity:.3}
+  .tile.clone{
+    position:fixed;margin:0;animation:none;z-index:400;pointer-events:none;
+    transform-origin:center center;
+    border-color:var(--sage);background:#f1f5e6;color:#3f5f3a;
+    box-shadow:0 0 0 3px rgba(143,168,111,.35),0 18px 34px -16px rgba(90,130,70,.6);
+    transition:left .7s ease,top .7s ease,transform .7s ease,opacity .6s ease;
+  }
+  .tile.hint{border-color:var(--accent);animation:hintPulse 1.4s ease-in-out infinite}
+  @keyframes hintPulse{
+    0%,100%{box-shadow:0 0 0 0 rgba(206,106,58,0),0 1px 0 rgba(190,168,146,.5)}
+    50%{box-shadow:0 0 0 6px rgba(206,106,58,.16),0 1px 0 rgba(190,168,146,.5)}
+  }
+
+  /* ---------- dock ---------- */
+  .dock{
+    position:sticky;bottom:0;display:flex;gap:10px;padding:12px 0 4px;
+    background:linear-gradient(180deg,rgba(239,231,218,0),rgba(239,231,218,.95) 35%);
+  }
+  #input{
+    flex:1;min-width:0;padding:14px 18px;border-radius:12px;
+    border:1px solid #d6c9b4;background:#fff;
+    font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:1.05rem;letter-spacing:.06em;
+    color:#4a3f31;outline:none;transition:border-color .2s,box-shadow .2s;
+  }
+  #input::placeholder{color:#c3b3a5;letter-spacing:.02em;font-family:inherit}
+  #input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(206,106,58,.18)}
+  #input.nope{animation:nope .35s ease}
+  @keyframes nope{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+  .hint-btn{
+    flex:none;padding:0 22px;border-radius:12px;border:1px solid #d6c9b4;
+    background:#f3ecdf;color:var(--ink);font:inherit;font-weight:600;font-size:.95rem;
+    cursor:pointer;transition:background .2s;
+  }
+  .hint-btn:hover{background:#ebe1d0}
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:96px;transform:translate(-50%,10px);
+    background:rgba(74,63,49,.9);color:#faf6ef;padding:10px 18px;border-radius:99px;
+    font-size:.85rem;letter-spacing:.01em;opacity:0;pointer-events:none;
+    transition:opacity .3s,transform .3s;max-width:88vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- finish ---------- */
+  .overlay{
+    position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;
+    background:rgba(239,231,218,.88);backdrop-filter:blur(6px);
+    opacity:0;pointer-events:none;transition:opacity 1s ease;
+  }
+  .overlay.show{opacity:1;pointer-events:auto}
+  .card{text-align:center;max-width:420px}
+  .card .word{font-size:42px;font-weight:300;color:#6d5f4e;letter-spacing:.02em;margin:0 0 12px}
+  .card p{margin:0 0 28px;color:var(--ink-soft);line-height:1.6;font-size:.95rem}
+  .card button{
+    font:inherit;font-weight:600;font-size:.95rem;padding:12px 28px;border-radius:12px;
+    border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;
+    transition:background .2s;
+  }
+  .card button:hover{background:rgb(184,90,45)}
+
+  @media (max-width:560px){
+    body{padding:44px 12px 12px}
+    .sub{display:none}
+    .tile{font-size:.95rem;margin:5px;padding:.5em .85em}
+    .board{padding:10px 8px;border-radius:16px}
+    .hint-btn{padding:0 16px}
+    #input{padding:13px 14px;font-size:16px}
+  }
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-FKXKL01WVD"></script>
+<script is:inline src="/poll.js" defer></script>
+<script is:inline>
+  // owner opt-out: visit any page with ?notrack=1 once per browser (?notrack=0 undoes it)
+  try { var q = location.search; if (/[?&]notrack=1/.test(q)) localStorage.setItem('typpy.notrack', '1'); if (/[?&]notrack=0/.test(q)) localStorage.removeItem('typpy.notrack'); if (localStorage.getItem('typpy.notrack')) window['ga-disable-G-FKXKL01WVD'] = true; } catch (e) {}
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-FKXKL01WVD');
+</script>
+<script is:inline>
+  if (window.self !== window.top) document.documentElement.classList.add('framed');
+</script>
+</head>
+<body>
+<a class="back-link" href="/games/">← Games</a>
+<h1 class="sr-only">Mend: a calm word puzzle with no timer</h1>
+<p class="sr-only">Mend is a free word puzzle with no timer. Words have been broken into pieces and scattered on the board. Type any word you can build from the pieces and watch it come back together, until every word is mended.</p>
+<div class="app">
+
+  <header class="head">
+    <div>
+      <p class="title">Mend</p>
+      <p class="sub">Every word has been broken apart. Type a word you can build from the pieces below, and watch it come together.</p>
+    </div>
+    <div class="head-actions">
+      <button id="shuffleBtn" class="icon-btn" title="Mix up the pieces" aria-label="Mix up the pieces">🔀</button>
+      <button id="soundBtn" class="icon-btn" title="Mute sound" aria-label="Toggle sound">🔊</button>
+    </div>
+  </header>
+
+  <div class="bar-wrap"><div class="bar" id="bar"></div></div>
+  <div class="meta"><span id="wordsLeft">–</span></div>
+
+  <main class="board" id="board"></main>
+
+  <div class="dock">
+    <input id="input" type="text" placeholder="type a word…" autocomplete="off"
+           spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="go" aria-label="Type a word">
+    <button id="hintBtn" class="hint-btn">Hint</button>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <div class="overlay" id="overlay"></div>
+</div>
+
+<script>
+// @ts-nocheck — plain JS game, not written against the strict tsconfig
+(function () {
+  'use strict';
+
+  var WORDS = [
+    'example','computer','keyboard','sunshine','rainbow','butterfly',
+    'chocolate','elephant','mountain','library','adventure','basketball',
+    'telephone','wonderful','pineapple','sandwich','umbrella','universe',
+    'volcano','waterfall','yesterday','programmer','javascript','notebook',
+    'moonlight','starfish','dragonfly','harmonica','iceberg','jellyfish',
+    'kangaroo','lighthouse','microscope','orchestra','peppermint','quicksand',
+    'raspberry','snowflake','toothbrush','typewriter','vegetables','watermelon',
+    'caterpillar','helicopter','restaurant','strawberry','playground','bookcase',
+    'fireplace','grandmother','celebration','skateboard','friendship','blueberry',
+    'pancake','birdhouse','buttermilk','dandelion','seashell','campfire',
+    'snowman','typeface'
+  ];
+  var BATCH_SIZE = 12;
+
+  var board = document.getElementById('board');
+  var input = document.getElementById('input');
+  var bar = document.getElementById('bar');
+  var wordsLeftEl = document.getElementById('wordsLeft');
+  var toastEl = document.getElementById('toast');
+  var overlay = document.getElementById('overlay');
+  var hintBtn = document.getElementById('hintBtn');
+  var soundBtn = document.getElementById('soundBtn');
+  var shuffleBtn = document.getElementById('shuffleBtn');
+
+  var state = { words: [], total: 0, solved: 0, done: false };
+  var toastTimer = null, soundOn = true, shuffling = false, dimCount = 0, animCount = 0;
+
+  // GA4: one event when a round begins (first word solved), one when the board is mended
+  var GAME = 'mend', roundT0 = 0, roundStarted = false;
+  function track(name, params) {
+    try { if (window.gtag) window.gtag('event', name, Object.assign({ game: GAME, language: 'en' }, params)); } catch (e) {}
+    if (name === 'round_complete') window.dispatchEvent(new Event('typpy:round_complete'));
+  }
+
+  var normalize = function (s) { return s.toLowerCase().replace(/[^a-z]/g, ''); };
+
+  /* random split, pieces of at least 2 letters */
+  function splitWord(word) {
+    var len = word.length, minPart = 2, numParts, r;
+    if (len < 4) return [word];
+    if (len <= 7) numParts = Math.random() < 0.5 ? 2 : 3;
+    else if (len <= 9) numParts = Math.random() < 0.4 ? 2 : 3;
+    else { r = Math.random(); numParts = r < 0.25 ? 2 : r < 0.65 ? 3 : 4; }
+    while (numParts * minPart > len && numParts > 2) numParts--;
+
+    var cuts = [], cursor = 0;
+    for (var i = 1; i < numParts; i++) {
+      var minCut = cursor + minPart, maxCut = len - (numParts - i) * minPart;
+      if (minCut > maxCut) break;
+      cursor = minCut + Math.floor(Math.random() * (maxCut - minCut + 1));
+      cuts.push(cursor);
+    }
+    var parts = [], prev = 0;
+    cuts.forEach(function (c) { parts.push(word.slice(prev, c)); prev = c; });
+    parts.push(word.slice(prev));
+    return parts;
+  }
+
+  /* interleave pieces so fragments of the same word are rarely adjacent */
+  function puzzleShuffle(tiles) {
+    var groups = new Map();
+    tiles.forEach(function (t) {
+      if (!groups.has(t.wordId)) groups.set(t.wordId, []);
+      groups.get(t.wordId).push(t);
+    });
+    var pools = Array.from(groups.values()).sort(function (a, b) { return b.length - a.length; });
+    var result = [], lastWordId = null;
+    while (result.length < tiles.length) {
+      var available = pools.filter(function (p) { return p.length > 0; });
+      var notLast = available.filter(function (p) { return p[0].wordId !== lastWordId; });
+      var pool;
+      if (notLast.length) {
+        notLast.sort(function (a, b) { return b.length - a.length; });
+        pool = notLast[Math.floor(Math.random() * Math.min(notLast.length, 2))];
+      } else pool = available[0];
+      var piece = pool.shift();
+      result.push(piece);
+      lastWordId = piece.wordId;
+    }
+    return result;
+  }
+
+  /* ---------- audio: a soft chime on each mend, a slow one at the end ---------- */
+  var actx = null;
+  function tone(freqs, step, peak, len) {
+    if (!soundOn) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      var t = actx.currentTime;
+      freqs.forEach(function (f, i) {
+        var o = actx.createOscillator(), g = actx.createGain(), s = t + i * step;
+        o.type = 'sine';
+        o.frequency.value = f;
+        g.gain.setValueAtTime(0, s);
+        g.gain.linearRampToValueAtTime(peak, s + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0008, s + len);
+        o.connect(g).connect(actx.destination);
+        o.start(s);
+        o.stop(s + len + 0.05);
+      });
+    } catch (e) { /* silent */ }
+  }
+  var chime = function () { tone([523.25, 659.25, 783.99], 0.07, 0.05, 0.9); };
+  var finale = function () { tone([392, 523.25, 659.25, 783.99, 1046.5], 0.22, 0.05, 1.8); };
+
+  /* ---------- batch ---------- */
+  function buildBatch() {
+    var picked = WORDS.slice().sort(function () { return Math.random() - 0.5; }).slice(0, BATCH_SIZE);
+    state.words = picked.map(function (w, i) { return { id: i, full: w, parts: splitWord(w), solved: false }; });
+    state.total = state.words.length;
+    state.solved = 0;
+    state.done = false;
+    roundStarted = false;
+    dimCount = 0;
+    animCount = 0;
+    renderBoard();
+    updateMeta();
+    input.value = '';
+    input.focus();
+  }
+
+  function collectTiles() {
+    var tiles = [];
+    state.words.forEach(function (word) {
+      if (word.solved) return;
+      word.parts.forEach(function (part, idx) { tiles.push({ wordId: word.id, text: part, idx: idx }); });
+    });
+    return tiles;
+  }
+
+  function renderBoard() {
+    board.innerHTML = '';
+    puzzleShuffle(collectTiles()).forEach(function (t, i) { board.appendChild(makeTile(t, i)); });
+  }
+
+  function makeTile(t, i) {
+    var el = document.createElement('div');
+    el.className = 'tile';
+    el.dataset.word = t.wordId;
+    el.dataset.idx = t.idx;
+    el.textContent = t.text;
+    el.style.setProperty('--rot', (Math.random() * 3 - 1.5).toFixed(2) + 'deg');
+    el.style.setProperty('--dy', (Math.random() * 4 - 2).toFixed(1) + 'px');
+    el.style.animationDelay = (i * 18) + 'ms';
+    return el;
+  }
+
+  function updateMeta() {
+    var left = state.total - state.solved;
+    wordsLeftEl.textContent = left === 0 ? 'all mended' : left + ' word' + (left === 1 ? '' : 's') + ' left to mend';
+    bar.style.width = (state.total ? (state.solved / state.total) * 100 : 0) + '%';
+  }
+
+  /* ---------- solving: glow, gather, hold, drift away ---------- */
+  function solveWord(word) {
+    if (word.solved) return;
+    if (!roundStarted) { roundStarted = true; roundT0 = performance.now(); track('round_start', {}); }
+    word.solved = true;
+    state.solved++;
+    updateMeta();
+    chime();
+
+    var tileEls = Array.from(board.querySelectorAll('.tile'))
+      .filter(function (t) { return +t.dataset.word === word.id; })
+      .sort(function (a, b) { return (+a.dataset.idx) - (+b.dataset.idx); });
+    if (!tileEls.length) { checkDone(); return; }
+
+    tileEls.forEach(function (t, i) { setTimeout(function () { t.classList.add('solved-hi'); }, i * 70); });
+    var HIGHLIGHT_TIME = 70 * tileEls.length + 180;
+
+    setTimeout(function () {
+      dimCount++;
+      board.querySelectorAll('.tile').forEach(function (t) { t.classList.add('dim'); });
+      tileEls.forEach(function (t) { t.classList.remove('dim'); });
+
+      var boardRect = board.getBoundingClientRect();
+      var items = tileEls.map(function (t) {
+        var r = t.getBoundingClientRect();
+        return { el: t, w: r.width, h: r.height, left: r.left, top: r.top };
+      });
+
+      var gap = 10;
+      var totalW = items.reduce(function (s, it) { return s + it.w; }, 0) + gap * (items.length - 1);
+      var scale = Math.min(1, Math.max(140, boardRect.width - 40) / totalW);
+      var sg = gap * scale;
+      var totalW2 = totalW * scale;
+      var startX = boardRect.left + (boardRect.width - totalW2) / 2;
+      var centerY = boardRect.top + boardRect.height / 2 + animCount * 48;
+      animCount++;
+
+      var clones = items.map(function (it) {
+        var c = document.createElement('div');
+        c.className = 'tile clone';
+        c.textContent = it.el.textContent;
+        c.style.left = it.left + 'px';
+        c.style.top = it.top + 'px';
+        c.style.width = it.w + 'px';
+        c.style.height = it.h + 'px';
+        document.body.appendChild(c);
+        return c;
+      });
+      tileEls.forEach(function (t) { t.style.visibility = 'hidden'; });
+      void clones[0].offsetWidth;
+
+      var cursor = startX;
+      clones.forEach(function (c, i) {
+        var w = items[i].w, h = items[i].h;
+        c.style.left = (cursor - w / 2 + (w * scale) / 2) + 'px';
+        c.style.top = (centerY - h / 2) + 'px';
+        c.style.transform = 'scale(' + scale + ')';
+        cursor += w * scale + sg;
+      });
+
+      var FLY = 700, HOLD = 600, FADE = 600;
+      setTimeout(function () {
+        clones.forEach(function (c, i) {
+          setTimeout(function () {
+            c.style.transform = 'translateY(-26px) scale(' + (scale * 0.9) + ')';
+            c.style.opacity = '0';
+          }, i * 50);
+        });
+        setTimeout(function () {
+          clones.forEach(function (c) { c.remove(); });
+          tileEls.forEach(function (t) { t.remove(); });
+          animCount = Math.max(0, animCount - 1);
+          dimCount = Math.max(0, dimCount - 1);
+          if (dimCount === 0) board.querySelectorAll('.tile').forEach(function (t) { t.classList.remove('dim'); });
+          checkDone();
+        }, FADE + items.length * 50 + 100);
+      }, FLY + HOLD);
+    }, HIGHLIGHT_TIME);
+  }
+
+  function checkDone() {
+    if (state.solved === state.total && !state.done) {
+      state.done = true;
+      track('round_complete', { room_size: state.total, duration_s: Math.round((performance.now() - roundT0) / 1000) });
+      setTimeout(showComplete, 700);
+    }
+  }
+
+  /* ---------- input ---------- */
+  function trySolve(raw) {
+    var val = normalize(raw);
+    if (!val) return false;
+    var word = state.words.find(function (w) { return !w.solved && w.full === val; });
+    if (!word) return false;
+    input.value = '';
+    solveWord(word);
+    return true;
+  }
+
+  input.addEventListener('input', function () { trySolve(input.value); });
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') input.value = '';
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    var val = normalize(input.value);
+    if (!val || trySolve(input.value)) return;
+    input.classList.add('nope');
+    setTimeout(function () { input.classList.remove('nope'); }, 400);
+    toast('"' + val + '" doesn\'t fit these pieces');
+  });
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
+  }
+
+  /* ---------- hint (uncounted: no judgement) ---------- */
+  hintBtn.addEventListener('click', function () {
+    var remaining = state.words.filter(function (w) { return !w.solved; });
+    if (!remaining.length) return;
+    var pick = remaining[Math.floor(Math.random() * remaining.length)];
+    var tiles = board.querySelectorAll('.tile[data-word="' + pick.id + '"]');
+    tiles.forEach(function (t) { t.classList.add('hint'); });
+    setTimeout(function () { tiles.forEach(function (t) { t.classList.remove('hint'); }); }, 3000);
+    input.focus();
+  });
+
+  shuffleBtn.addEventListener('click', function () {
+    if (shuffling) return;
+    shuffling = true;
+    board.classList.add('fading');
+    setTimeout(function () {
+      renderBoard();
+      board.classList.remove('fading');
+      input.focus();
+      shuffling = false;
+    }, 300);
+  });
+
+  /* ---------- finish: a pause to look at the finished work ---------- */
+  function showComplete() {
+    finale();
+    overlay.innerHTML =
+      '<div class="card"><p class="word">mended</p>' +
+      '<p>All ' + state.total + ' words are whole again.</p>' +
+      '<button id="nextBtn">Mend another batch</button></div>';
+    overlay.classList.add('show');
+    document.getElementById('nextBtn').addEventListener('click', function () {
+      overlay.classList.remove('show');
+      setTimeout(buildBatch, 400);
+    });
+  }
+
+  soundBtn.addEventListener('click', function () {
+    soundOn = !soundOn;
+    soundBtn.textContent = soundOn ? '🔊' : '🔇';
+    soundBtn.title = soundOn ? 'Mute sound' : 'Unmute sound';
+    if (soundOn) chime();
+  });
+
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('button') || e.target.closest('input')) return;
+    if (!overlay.classList.contains('show')) input.focus();
+  });
+
+  buildBatch();
+})();
+</script>
+</body>
+</html>

@@ -7,10 +7,10 @@ const title = 'Relaxing Typing Games, No Timer — Typpy';
 const description = 'Cozy typing games with no countdown, led by Tidy, plus a few arcade ones against the clock. Each game is labeled so you can pick your mood. Free in your browser.';
 
 // no countdown (Tidy has no clock at all; the others count up for stats only)
-const calm = new Set(['tidy', 'tidy-es', 'tidy-ja', 'tidy-ms', 'tidy-zh', 'zentype', 'zentype-reverse', 'typespace', 'words-and-ladders']);
+const calm = new Set(['tidy', 'tidy-es', 'tidy-ja', 'tidy-ms', 'tidy-zh', 'zentype', 'zentype-reverse', 'typespace', 'words-and-ladders', 'mend']);
 const sorted = [...games].sort((a, b) => Number(calm.has(b.slug)) - Number(calm.has(a.slug)));
 // newest game goes right after Tidy, with a "New" pill
-const newSlug = 'words-and-ladders';
+const newSlug = 'mend';
 sorted.splice(1, 0, ...sorted.splice(sorted.findIndex(g => g.slug === newSlug), 1));
 const url = 'https://typpy.online/games/';
 
@@ -54,7 +54,7 @@ const schema = [
             Games
           </div>
           <h1 class="text-4xl md:text-5xl lg:text-6xl font-black tracking-tight text-on-surface mb-5 leading-[0.95]">Relaxing typing games</h1>
-          <p class="text-lg md:text-xl text-on-surface-variant max-w-3xl leading-relaxed mb-7">Calm typing games with no countdown, led by <a href="/games/tidy/" class="underline hover:text-primary">Tidy</a> and the new <a href="/games/words-and-ladders/" class="underline hover:text-primary">Words and Ladders</a>. A few arcade games with a clock are here too, and every game is labeled so you can pick your mood.</p>
+          <p class="text-lg md:text-xl text-on-surface-variant max-w-3xl leading-relaxed mb-7">Calm typing games with no countdown, led by <a href="/games/tidy/" class="underline hover:text-primary">Tidy</a> and the new <a href="/games/mend/" class="underline hover:text-primary">Mend</a>. A few arcade games with a clock are here too, and every game is labeled so you can pick your mood.</p>
           <div class="flex flex-wrap gap-4 items-center">
             <button
               id="random-game-btn"

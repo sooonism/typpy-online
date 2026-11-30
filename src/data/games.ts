@@ -64,6 +64,13 @@ export const games = [
 		href: "/games/words-and-ladders/",
 	},
 	{
+		slug: "mend",
+		title: "Mend",
+		description:
+			"A quiet word puzzle — words are broken into pieces; type the ones you can rebuild and watch them come back together.",
+		href: "/games/mend/",
+	},
+	{
 		slug: "tidy-es",
 		title: "Tidy en español",
 		description:

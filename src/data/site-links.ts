@@ -2,7 +2,7 @@
 // every child is a real <a> in the HTML so crawlers see all links on every page.
 export const primaryNavLinks = [
   {
-    href: '/games/tidy/', label: 'tidy', badge: 'new',
+    href: '/games/tidy/', label: 'tidy',
     children: [
       { href: '/tidy/', label: 'about tidy' },
       { href: '/games/tidy/', label: 'tidy (english)' },
@@ -13,8 +13,9 @@ export const primaryNavLinks = [
     ]
   },
   { href: '/games/', label: 'games' },
+  { href: '/games/mend/', label: 'mend', badge: 'new' },
   {
-    href: '/games/words-and-ladders/', label: 'words and ladders', badge: 'new',
+    href: '/games/words-and-ladders/', label: 'words and ladders',
     children: [
       { href: '/words-and-ladders/', label: 'how to play' },
       { href: '/games/words-and-ladders/', label: 'play words and ladders' }

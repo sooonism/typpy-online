@@ -138,7 +138,7 @@ const canonicalUrl = url || new URL(pathname, site).toString();
                 </div>
             </div>
         ) : (
-            <a class="nav-link text-olive-gray hover:text-dark-surface transition-colors pb-1 border-b-2 border-transparent" href={link.href}>{link.label}</a>
+            <a class="nav-link text-olive-gray hover:text-dark-surface transition-colors pb-1 border-b-2 border-transparent inline-flex items-center gap-1.5" href={link.href}>{link.label}{link.badge && <span class="rounded-full bg-brand-red text-white text-[10px] font-bold leading-none px-2 py-1 uppercase tracking-wide">{link.badge}</span>}</a>
         ))}
 </nav>
 <!-- Mobile nav (mobile only) -->
