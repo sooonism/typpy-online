@@ -21,6 +21,8 @@ Typpy is ad-supported and has no paywalls, logins, or user accounts. Every game 
 - [Mend: how to play](https://typpy.online/mend/): Rules, a sample word, tips and FAQ for Mend, the calm broken-word puzzle with no timer.
 - [Words and Ladders](https://typpy.online/games/words-and-ladders/): A calm word game on a 10x10 snakes-and-ladders board. Type real English words along a snake path; only the last letter carries over as the next word's first letter, random links jump you up or down, and you win by reaching the crown. Dictionary-checked, works on mobile, no timer.
 - [Words and Ladders: how to play](https://typpy.online/words-and-ladders/): Rules, a sample turn, strategy tips and FAQ for Words and Ladders (snakes-and-ladders word chain).
+- [Jumble](https://typpy.online/games/jumble/): Unscramble words whose first and last letters are fixed, climbing from 6 to 13 letters with three lives. Works on mobile.
+- [Jumble: how to play](https://typpy.online/jumble/): Rules, tips, FAQ and the research behind Jumble (the scrambled-letters reading effect, Rawlinson 1976, Rayner et al. 2006).
 - [ScrambleType](https://typpy.online/games/scrambletype/): Unscramble a word one letter at a time to sharpen spelling and focus.
 
 ## About

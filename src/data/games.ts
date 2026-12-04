@@ -71,6 +71,13 @@ export const games = [
 		href: "/games/mend/",
 	},
 	{
+		slug: "jumble",
+		title: "Jumble",
+		description:
+			"Unscramble words with fixed first and last letters — climb from 6 letters to 13 before you run out of lives.",
+		href: "/games/jumble/",
+	},
+	{
 		slug: "tidy-es",
 		title: "Tidy en español",
 		description:

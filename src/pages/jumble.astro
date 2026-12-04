@@ -1,0 +1,150 @@
+---
+import Layout from '@/layouts/Layout.astro';
+
+const title = 'Jumble: Unscramble Words With Fixed First and Last Letters — How to Play — Typpy';
+const description = 'Jumble is a free word-unjumbleling game inspired by the scrambled-letters reading effect: first and last letters stay put, the middle is shuffled. How to play, the research behind it, and FAQ.';
+const url = 'https://typpy.online/jumble/';
+const keywords = 'jumble, scrambled letters reading, unscramble words game, word scramble first last letter, Rawlinson jumbled letters, transposed letter effect, word scramble typing game';
+
+const steps = [
+  'Press Start. A scrambled word appears: the first and last letters (shown in green) are in their real positions, and the letters between them are shuffled.',
+  'Work out the word and type it into the box, then press Enter. You begin at 6 letters.',
+  'A correct answer scores the word length times 10, plus 5 for each word you have already solved in a row, and the next word is one letter longer.',
+  'A wrong answer costs one of your three lives, resets your streak, and shows you the real word before moving on.',
+  'Reach and solve a 13-letter word to win. Lose all three lives and the run ends with your score, words solved, best streak and accuracy.'
+];
+
+const tips = [
+  ['Read the whole shape, not letter by letter', 'The effect Jumble is built on works because your eyes take in a word as a shape. Let your eyes go soft and the word often pops out before you decode it.'],
+  ['Use the fixed ends', 'The first and last letters are correct, so look for common beginnings (un, re, pro) and endings (ing, tion, ly) around them.'],
+  ['Short middles are the trickiest', 'Longer words keep more letters in place by chance and often contain familiar chunks, so some 11-letter words are easier than 7-letter ones.'],
+  ['Do not guess too fast', 'A wrong guess costs a life. If nothing comes, pick out a double letter or a likely vowel first.']
+];
+
+const faqs = [
+  ['What is Jumble?', 'Jumble is a free word-unjumbleling typing game. Each word keeps its first and last letters and has the middle shuffled. You type the real word, and each solve makes the next word one letter longer, from 6 up to 13.'],
+  ['What research is Jumble based on?', 'The idea comes from the well-known "scrambled letters" demonstration: text with the first and last letters of each word kept in place and the middle letters jumbled can still be read surprisingly well. It traces back to Graham Rawlinson\'s 1976 PhD thesis at the University of Nottingham, "The significance of letter position in word recognition," and was popularised by a viral passage attributed to Cambridge University.'],
+  ['Did Cambridge University really do this research?', 'No. Matt Davis of the MRC Cognition and Brain Sciences Unit in Cambridge has traced the idea to Rawlinson\'s Nottingham thesis and found no Cambridge study behind the viral text. The passage seems to have first appeared in a 1999 New Scientist letter, with the Cambridge name added later.'],
+  ['Can people really read scrambled words as fast as normal ones?', 'Not quite. Later eye-tracking work by Rayner, White, Johnson and Liversedge (2006, Psychological Science), "Raeding wrods with jubmled lettres: There is a cost," found that reading jumbled text is slower than normal text. The effect is real but it has limits, which is part of what makes it a good puzzle.'],
+  ['When is a scrambled word easier or harder to read?', 'Swapping neighbouring letters is easier than moving letters far apart, and short, common words are easier than long, rare ones. Keeping the first letter in place matters most, and the viral text works partly because it uses short common words.'],
+  ['Is Jumble an official test or based on a scientific method?', 'No. Jumble is a game inspired by the effect, not a research tool or a reading test. Typpy borrowed the idea and built a puzzle around it.'],
+  ['Is there a timer?', 'No. You can take as long as you like on each word. The only pressure is your three lives.'],
+  ['Does it work on a phone?', 'Yes, though a physical keyboard is more comfortable. Nothing is saved between visits and there is no account.'],
+  ['Is Jumble free?', 'Yes. There is no sign-up. Typpy is supported by ads.']
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title.split(' — ')[0],
+    description,
+    url,
+    inLanguage: 'en',
+    about: { '@type': 'VideoGame', name: 'Jumble', url: 'https://typpy.online/games/jumble/' }
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: 'How to play Jumble',
+    step: steps.map((text, i) => ({ '@type': 'HowToStep', position: i + 1, text }))
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } }))
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://typpy.online' },
+      { '@type': 'ListItem', position: 2, name: 'Games', item: 'https://typpy.online/games/' },
+      { '@type': 'ListItem', position: 3, name: 'Jumble: how to play', item: url }
+    ]
+  }
+];
+---
+
+<Layout title={title} description={description} url={url} keywords={keywords} schema={schema}>
+  <main class="flex-grow w-full px-6 md:px-12 py-section">
+    <div class="max-w-3xl mx-auto pt-16 md:pt-24 space-y-12">
+      <header>
+        <p class="text-sm uppercase tracking-[0.28em] text-on-surface-variant mb-4">Your brain reads the shape</p>
+        <h1 class="text-4xl md:text-6xl font-black tracking-tight text-on-surface mb-6 leading-[1]">
+          Jumble, unscramble words <span class="text-brand-red italic">from 6 to 13 letters</span>
+        </h1>
+        <p class="text-lg text-on-surface font-semibold leading-relaxed mb-4">
+          Jumble is a free word game inspired by a famous reading effect: keep the first and last letter of a word, shuffle the middle, and people can often still read it. Type the real word, and each solve makes the next one a letter longer.
+        </p>
+        <p class="text-lg md:text-xl text-on-surface-variant leading-relaxed mb-8">
+          Three lives, no timer, no account, and it works on a phone.
+        </p>
+        <a href="/games/jumble/" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-brand-red text-white font-bold shadow-md hover:-translate-y-0.5 transition-transform">
+          <span class="material-symbols-outlined text-[18px]">play_arrow</span>
+          Play Jumble
+        </a>
+      </header>
+
+      <section>
+        <h2 class="text-2xl font-bold tracking-tight mb-4">How to play Jumble</h2>
+        <ol class="space-y-3 text-on-surface-variant leading-relaxed list-decimal pl-6">
+          {steps.map(s => <li>{s}</li>)}
+        </ol>
+      </section>
+
+      <section>
+        <h2 class="text-2xl font-bold tracking-tight mb-4">A sample word</h2>
+        <p class="text-on-surface-variant leading-relaxed">
+          You see <strong class="text-on-surface">trcaekr</strong>. The t and r at the ends are in place; the middle is mixed. Type <strong class="text-on-surface">tracker</strong>, press Enter, and you earn 70 points and move up to an 8-letter word.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-2xl font-bold tracking-tight mb-4">The idea behind Jumble</h2>
+        <div class="space-y-4 text-on-surface-variant leading-relaxed">
+          <p>
+            You may have seen a paragraph like "Aoccdrnig to a rscheearch at Cmabrigde Uinervtisy, it deosn't mttaer in waht oredr the ltteers in a wrod are...". The point it makes is that if the first and last letters are right, the rest can be jumbled and you can still read it. Jumble borrows exactly that idea and turns it into a puzzle: <strong class="text-on-surface">the idea is borrowed from that research on letter position in reading</strong>, and the game is ours.
+          </p>
+          <p>
+            The story behind it is more interesting than the viral version. There was no Cambridge study. <a class="text-brand-red font-semibold" href="https://www.mrc-cbu.cam.ac.uk/people/matt-davis/cmabridge/" rel="noopener">Matt Davis of the MRC Cognition and Brain Sciences Unit in Cambridge</a> traced the demonstration to Graham Rawlinson's 1976 PhD thesis at the University of Nottingham, <em>The significance of letter position in word recognition</em>. Rawlinson found that people could recognise words with jumbled middles, with caveats: swapping neighbouring letters is easier than swapping distant ones, and keeping double letters together helps.
+          </p>
+          <p>
+            Later research added the other half of the picture. Rayner, White, Johnson and Liversedge showed in <a class="text-brand-red font-semibold" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2662926" rel="noopener">"Raeding wrods with jubmled lettres: There is a cost"</a> (<em>Psychological Science</em>, 2006) that jumbled text is read more slowly than normal text, and that jumbleling the first letter hurts the most. So the effect is real, but it is not free, which is why unjumbleling a long word can feel like a small win.
+          </p>
+          <p>
+            Jumble is a game, not a reading test or a scientific tool. It takes the effect as its premise and lets you play with it.
+          </p>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="text-2xl font-bold tracking-tight mb-4">Tips for unjumbleling faster</h2>
+        <div class="space-y-5">
+          {tips.map(([h, p]) => (
+            <div>
+              <h3 class="font-bold text-on-surface mb-1">{h}</h3>
+              <p class="text-on-surface-variant leading-relaxed">{p}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <h2 class="text-2xl font-bold tracking-tight mb-4">Questions</h2>
+        <div class="space-y-6">
+          {faqs.map(([q, a]) => (
+            <div>
+              <h3 class="font-bold text-on-surface mb-1">{q}</h3>
+              <p class="text-on-surface-variant leading-relaxed">{a}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <p class="text-on-surface-variant leading-relaxed">
+        More games are in the <a class="text-brand-red font-semibold" href="/games/">games catalogue</a>, including <a class="text-brand-red font-semibold" href="/tidy/">Tidy</a> and <a class="text-brand-red font-semibold" href="/mend/">Mend</a>.
+      </p>
+    </div>
+  </main>
+</Layout>
