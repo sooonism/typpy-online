@@ -97,10 +97,10 @@ const schema = [
 <body>
 <a class="back-link" href="/games/">← Games</a>
 <h1 class="sr-only">Tidy: a calm typing game with no timer</h1>
-<p class="sr-only">Tidy is a free typing game with no timer. A pile of words drops into a room and you type each word to clear it, until the room is empty. Choose a room size from 12 to 500 words. Also available in Spanish, Japanese, Chinese and Malay.</p>
+<p class="sr-only">Tidy is a free typing game with no timer. A pile of words drops into a room and you type each word to clear it, until the room is empty. Choose a room size from 12 words up to a full screen. Also available in Spanish, Japanese, Chinese and Malay.</p>
 <canvas id="c" tabindex="0"></canvas>
 <div id="stats"></div>
-<div id="sizes"><button>12</button><button>30</button><button>50</button><button>100</button><button>200</button><button>500</button></div>
+<div id="sizes"><button>12</button><button>30</button><button>50</button><button>100</button><button>200</button><button data-n="500">max</button></div>
 <input id="mi" type="text" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-label="Type here" tabindex="-1" />
 <script>
 // @ts-nocheck — plain JS game loop, not written against the strict tsconfig
@@ -141,6 +141,13 @@ import Matter from 'matter-js';
   // daily streak + lifetime words typed, kept in this browser only (localStorage, shared by all Tidy versions)
   var statsEl = document.getElementById('stats');
   function dayKey(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  var STAT_TXT = {
+    en: { streak: function (n) { return n + '-day streak'; }, words: function (n) { return n + (n === 1 ? ' word typed' : ' words typed'); } },
+    es: { streak: function (n) { return 'racha de ' + n + (n === 1 ? ' día' : ' días'); }, words: function (n) { return n + (n === 1 ? ' palabra' : ' palabras'); } },
+    ms: { streak: function (n) { return n + ' hari berturut-turut'; }, words: function (n) { return n + ' perkataan'; } },
+    ja: { streak: function (n) { return n + '日連続'; }, words: function (n) { return n + '語'; } },
+    zh: { streak: function (n) { return '连续' + n + '天'; }, words: function (n) { return n + ' 个词'; } }
+  };
   function loadStats() {
     var s = { words: 0, streak: 0, last: '' };
     try { s = Object.assign(s, JSON.parse(localStorage.getItem('typpy.tidy') || '{}')); } catch (e) {}
@@ -149,7 +156,10 @@ import Matter from 'matter-js';
   function showStats(s) {
     var y = new Date(); y.setDate(y.getDate() - 1);
     var alive = s.last === dayKey(new Date()) || s.last === dayKey(y);
-    statsEl.textContent = (alive && s.streak ? s.streak + '-day streak · ' : '') + (s.words ? s.words + ' words typed' : '');
+    var T = STAT_TXT[LANG] || STAT_TXT.en, parts = [];
+    if (alive && s.streak) parts.push(T.streak(s.streak));
+    if (s.words) parts.push(T.words(s.words));
+    statsEl.textContent = parts.join(' · ');
   }
   function countWord() {
     var s = loadStats(), now = new Date(), today = dayKey(now);
@@ -165,7 +175,7 @@ import Matter from 'matter-js';
   showStats(loadStats());
   // first room is small (12); once it's cleared the next one refills itself with 30, buttons pick any size
   var autoNext = false, sizeBtns = document.querySelectorAll('#sizes button');
-  sizeBtns.forEach(function (b) { b.addEventListener('click', function () { startRound(+b.textContent); focusGame(); }); });
+  sizeBtns.forEach(function (b) { b.addEventListener('click', function () { startRound(+(b.dataset.n || b.textContent)); focusGame(); }); });
 
   // Real rigid-body physics instead of a hand-rolled AABB stack — gravity,
   // resting, and crumbling when a support word is removed all fall out of
@@ -388,9 +398,9 @@ import Matter from 'matter-js';
     idleT = 0;
     roundChoice = '';
     fillRoom(count);
-    roundOpen = true; roundCounted = false; roundSize = count;
+    roundOpen = true; roundCounted = false; roundSize = words.length; // what actually fit, not what was asked for
     autoNext = false;
-    for (var b = 0; b < sizeBtns.length; b++) sizeBtns[b].classList.toggle('on', +sizeBtns[b].textContent === count);
+    for (var b = 0; b < sizeBtns.length; b++) sizeBtns[b].classList.toggle('on', +(sizeBtns[b].dataset.n || sizeBtns[b].textContent) === count);
   }
 
   // Each cleared word is replaced by a duplicate of a word still on screen —
@@ -522,7 +532,8 @@ import Matter from 'matter-js';
       if (e.key === 'Backspace') { e.preventDefault(); roundChoice = roundChoice.slice(0, -1); return; }
       if (e.key === 'Enter') {
         var n = parseInt(roundChoice, 10);
-        if (roundChoice && n >= ROUND_MIN && n <= ROUND_MAX) { startRound(n); }
+        if (!roundChoice) { startRound(30); }
+        else if (n >= ROUND_MIN && n <= ROUND_MAX) { startRound(n); }
         else { shake = 5; roundChoice = ''; }
         return;
       }
@@ -647,7 +658,7 @@ import Matter from 'matter-js';
       track('round_complete', { room_size: roundSize, duration_s: Math.round((performance.now() - roundT0) / 1000) });
     }
     if (remaining === 0 && !buffer) idleT += dt; else idleT = 0;
-    if (autoNext && idleT > 2.4 && !roundChoice) startRound(30);
+    if (autoNext && idleT > 8 && !roundChoice) startRound(30);
 
     refresh();
     setKeyboardMode();

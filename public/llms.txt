@@ -6,7 +6,7 @@ Typpy is ad-supported and has no paywalls, logins, or user accounts. Every game 
 
 ## Games
 
-- [Tidy](https://typpy.online/games/tidy/): A calm, no-rush typing game. Clear a physics-based pile of cluttered words, one at a time, with no clock — the vocabulary narrows as you play until the room empties. Choose a room size from 30 to 500 words. This is Typpy's benchmark "craft-paced" game: steady, cumulative, satisfying work rather than a race against time.
+- [Tidy](https://typpy.online/games/tidy/): A calm, no-rush typing game. Clear a physics-based pile of cluttered words, one at a time, with no clock — the vocabulary narrows as you play until the room empties. Choose a room size from 12 words up to a full screen. This is Typpy's benchmark "craft-paced" game: steady, cumulative, satisfying work rather than a race against time.
 - [Tidy en español](https://typpy.online/games/tidy-es/): Spanish version of Tidy using the 3000 most common Spanish words, each with an English meaning shown when cleared (accents optional when typing).
 - [Tidy Bahasa Melayu](https://typpy.online/games/tidy-ms/): Malay version of Tidy using the 3000 most common Malay words, each with an English meaning shown when cleared.
 - [Tidy 简体中文](https://typpy.online/games/tidy-zh/): Simplified Chinese version of Tidy with 3000 common words (CC-CEDICT); type the pinyin, see the hanzi, tone-marked reading and an English meaning when cleared.

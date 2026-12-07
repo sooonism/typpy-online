@@ -124,14 +124,17 @@ const schema = [
   @media (max-width:700px){
     html,body{overflow:hidden}
     body{position:fixed;left:0;right:0;top:0;height:var(--vh,100dvh);min-height:0;padding:34px 8px 8px;gap:6px}
-    h1,.sub,.req-grid,.progress-wrap,.legend,.debug{display:none}
+    h1,.sub,.progress-wrap,.legend,.debug{display:none}
+    .req-grid{gap:6px}
+    .req-box{flex-direction:row;align-items:center;justify-content:space-between;padding:4px 10px}
+    .req-box .letter{font-size:20px}
     .back-link{top:6px;left:8px;opacity:.8}
     #rulesBtn{display:block;position:fixed;top:4px;right:8px;z-index:10;padding:4px 12px;border-radius:999px;font-size:14px}
     .game{flex:1;min-height:0;flex-direction:column;flex-wrap:nowrap;gap:6px;width:100%;max-width:none;justify-content:flex-start}
     .board-wrap{display:block;position:relative;flex:1;min-height:0;width:100%}
     canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:none;box-shadow:none}
     .panel{width:100%;padding:8px;gap:6px;border-radius:12px}
-    .status{padding:6px 10px;min-height:0;font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .status{padding:6px 10px;min-height:0;font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
     .row button{padding:10px 12px}
     .panel{position:relative}
     #miniBtn{display:flex;align-items:center;justify-content:center;position:absolute;top:-13px;right:12px;z-index:2;width:30px;height:26px;padding:0;border-radius:999px;font-size:13px;line-height:1;background:#faf6ef;border:1px solid #d6c9b4;color:#8a7a66}
@@ -164,7 +167,7 @@ const schema = [
     When a word ends, only the <strong>last letter</strong> stays — that's what your next
     word must begin with.<br><br>
     <strong>There are always 4 ladders</strong>, random each game. Only the last letter triggers
-    a ladder — passing through one mid-word is ignored. With <em>Moving ladders</em> on, a ladder is replaced after you ride it (below the halfway mark) or pass its top (above it), and they stop moving once you reach the top row. Reach the crown to win.
+    a ladder — passing through one mid-word is ignored, and a ladder can send you up or down. With <em>Ladders: on</em>, a ladder is replaced after you ride it (below the halfway mark) or pass its top (above it), and they stop moving once you reach the top row. Reach the crown to win.
   </p>
 
   <div class="game">
@@ -189,7 +192,7 @@ const schema = [
       <div class="row tools">
         <button type="button" id="hintBtn" class="secondary">Hint</button>
         <button type="button" id="soundBtn" class="secondary icon-btn" title="Toggle sound">🔊</button>
-        <button type="button" id="dynBtn" class="secondary" title="Ladders move as you climb">Moving ladders: on</button>
+        <button type="button" id="dynBtn" class="secondary" title="Ladders move as you climb">Ladders: on</button>
         <button type="button" id="resetBtn" class="secondary">Reset</button>
       </div>
       <div class="progress-wrap">
@@ -202,7 +205,7 @@ const schema = [
       <div class="legend">
         <span><span class="dot" style="background:#6f9a5a"></span>Start</span>
         <span><span class="dot" style="background:#c9942b"></span>Crown</span>
-        <span><span class="dot" style="background:#4f8f92"></span>Links: <b id="linkCount">-</b></span>
+        <span><span class="dot" style="background:#4f8f92"></span>Ladders: <b id="linkCount">-</b></span>
       </div>
       <div class="debug">
         <div>Position: <b id="dbgPos">-</b></div>
@@ -252,11 +255,18 @@ const schema = [
   // ===== DICTIONARY =====
   // Base words only (public/words-and-ladders.txt, see scripts/build-ladder-words.py);
   // plurals, -ed, -ing, -er, -est and -ly are matched by stripping the suffix.
-  var DICT = null;
+  var DICT = null, dictFailed = false;
   fetch("/words-and-ladders.txt").then(function (r) { return r.text(); }).then(function (t) {
     DICT = {};
     t.split("\n").forEach(function (w) { if (w) DICT[w] = 1; });
-  }).catch(function () {}); // ponytail: if the list fails to load the check is skipped, not blocking play
+  }).catch(function () { dictFailed = true; }); // ponytail: if the list fails to load the check is skipped, not blocking play
+
+  // Cell 98 needs a 2-letter word; none start with C or V. For that last hop any two letters count.
+  function lastHop(w) {
+    if (!DICT || w.length !== 2 || N * N - snakeIndex(cursorPos[0], cursorPos[1]) !== 2) return false;
+    var c = w.charAt(0).toLowerCase();
+    return !Object.keys(DICT).some(function (k) { return k.length === 2 && k.charAt(0) === c; });
+  }
 
   function isWord(w) {
     if (!DICT) return true;
@@ -502,14 +512,12 @@ const schema = [
     }
     if (idx < 50) {
       if (!rodePair) return false;
-      dropPair(rodePair);
-      addLink(idx + 1, N * N - 2, idx + 1, N * N - 2);
-      return true;
+      var added = addLink(idx + 1, N * N - 2, idx + 1, N * N - 2);
+      if (added) dropPair(rodePair);
+      return added;
     }
     LINK_PAIRS.filter(function (p) { return endIdx(p) < idx; }).forEach(function (p) {
-      dropPair(p);
-      addLink(1, 49, Math.max(81, idx + 1), N * N - 2, true);
-      changed = true;
+      if (addLink(1, 49, Math.max(81, idx + 1), N * N - 2, true)) { dropPair(p); changed = true; }
     });
     return changed;
   }
@@ -621,12 +629,13 @@ const schema = [
     if (placing) return;
     if (won) { setStatus("You already won! Click Reset.", "warn"); return; }
 
+    if (!DICT && !dictFailed) { setStatus("The dictionary is still loading, try again in a moment.", "warn"); return; }
     ensureAudio();
 
     var word = String(raw || "").trim().toUpperCase();
     if (!word) { setStatus("Type a word first.", "bad"); return; }
     if (!/^[A-Z]+$/.test(word)) { setStatus("Only letters A-Z are allowed.", "bad"); return; }
-    if (!isWord(word)) { setStatus("'" + word + "' isn't in the dictionary. Try another word.", "bad");
+    if (!isWord(word) && !lastHop(word)) { setStatus("'" + word + "' isn't in the dictionary. Try another word.", "bad");
       input.classList.remove("shake"); void input.offsetWidth; input.classList.add("shake"); // restart the animation
       input.focus(); input.select();
       return;
@@ -771,7 +780,7 @@ const schema = [
         var newEff = Math.min(roundMin, newRem);
         var msg = "Placed '" + placedWord + "'.";
         if (teleported) {
-          msg += " LINK! Jumped from row " + (lastOriginalPos[0] + 1) +
+          msg += " LADDER! Jumped from row " + (lastOriginalPos[0] + 1) +
                  ", col " + (lastOriginalPos[1] + 1) +
                  " to row " + (newCursorPos[0] + 1) +
                  ", col " + (newCursorPos[1] + 1) + ".";
@@ -784,7 +793,7 @@ const schema = [
       placing = false;
       render();
       updateUI();
-      if (!won) { input.value = required; input.focus(); } // prefill the letter the next word must start with
+      if (!won) input.focus(); // the "Start with" box shows the required letter; typing it again is up to the player
     }
 
     step();
@@ -804,14 +813,21 @@ const schema = [
              (!required || w.charAt(0) === required);
     });
 
+    if (candidates.length === 0 && DICT) { // the short common list ran dry: search the real dictionary
+      var lo = effectiveMin, hi = Math.min(remaining, effectiveMin + 2), pool = [];
+      for (var k in DICT) {
+        if (k.length >= lo && k.length <= remaining && (!required || k.charAt(0).toUpperCase() === required)) {
+          if (k.length <= hi || k.length === remaining) pool.push(k.toUpperCase());
+        }
+      }
+      candidates = pool;
+    }
+
     if (candidates.length === 0) {
-      var fb = "";
-      for (var i = 0; i < effectiveMin; i++) fb += (required || "A");
-      input.value = fb;
+      var hop = remaining === 2 && effectiveMin === 2;
+      setStatus(hop ? "Hint: for the last step any 2 letters starting with '" + required + "' will do."
+                    : "Hint: no word found for '" + (required || "any") + "' here. Try a word of " + effectiveMin + "+ letters.", "warn");
       input.focus();
-      input.select();
-      setStatus("Hint: no dictionary word found. Try any " + effectiveMin +
-                "+ letters starting with '" + (required || "any") + "', e.g. '" + fb + "'.", "warn");
       return;
     }
 
@@ -1058,7 +1074,7 @@ const schema = [
   var dynBtn = document.getElementById("dynBtn");
   dynBtn.addEventListener("click", function () {
     dynamicLadders = !dynamicLadders;
-    dynBtn.textContent = "Moving ladders: " + (dynamicLadders ? "on" : "off");
+    dynBtn.textContent = "Ladders: " + (dynamicLadders ? "on" : "off");
   });
 
   resetBtn.addEventListener("click", function () {

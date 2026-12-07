@@ -35,5 +35,5 @@
     });
     document.body.appendChild(box);
   }
-  window.addEventListener('typpy:round_complete', function () { setTimeout(show, 1500); }, { once: true });
+  window.addEventListener('typpy:round_complete', function () { setTimeout(show, 6000); }, { once: true });
 })();
