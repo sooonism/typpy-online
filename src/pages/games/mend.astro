@@ -412,9 +412,14 @@ const schema = [
   }
 
   /* ---------- solving: glow, gather, hold, drift away ---------- */
+  // round_start on first keystroke, not first solved word, so GA4 counts people who engage but get stuck
+  function startRound() {
+    if (!roundStarted) { roundStarted = true; roundT0 = performance.now(); track('round_start', {}); }
+  }
+
   function solveWord(word) {
     if (word.solved) return;
-    if (!roundStarted) { roundStarted = true; roundT0 = performance.now(); track('round_start', {}); }
+    startRound();
     word.solved = true;
     state.solved++;
     updateMeta();
@@ -510,7 +515,7 @@ const schema = [
     return true;
   }
 
-  input.addEventListener('input', function () { trySolve(input.value); });
+  input.addEventListener('input', function () { startRound(); trySolve(input.value); });
   input.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') input.value = '';
     if (e.key !== 'Enter') return;

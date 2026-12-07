@@ -70,6 +70,11 @@ const schema = [
   }
   .back-link:hover { opacity: 1; }
   html.framed .back-link { display: none; }
+  #sizes { position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:10; display:flex; gap:4px; opacity:0.45; transition:opacity 0.2s; }
+  #sizes:hover { opacity:1; }
+  #sizes button { font:500 12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:#8a7a66; background:none; border:0; border-radius:999px; padding:6px 10px; cursor:pointer; letter-spacing:0.04em; }
+  #sizes button.on { background:rgba(138,122,102,0.16); color:#5e5141; }
+  html.framed #sizes { display:none; }
   .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 </style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-FKXKL01WVD"></script>
@@ -91,6 +96,7 @@ const schema = [
 <h1 class="sr-only">Tidy Bahasa Melayu: permainan menaip yang tenang</h1>
 <p class="sr-only" lang="ms">Tidy Bahasa Melayu ialah permainan menaip percuma tanpa pemasa. Taip 3000 perkataan Melayu paling lazim untuk mengosongkan bilik; maksud bahasa Inggeris dipaparkan bagi setiap perkataan. Pilih saiz bilik dari 30 hingga 500 perkataan.</p>
 <canvas id="c" tabindex="0"></canvas>
+<div id="sizes"><button>12</button><button>30</button><button>50</button><button>100</button><button>200</button><button>500</button></div>
 <input id="mi" type="text" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-label="Type here" tabindex="-1" />
 <script>
 // @ts-nocheck — plain JS game loop, not written against the strict tsconfig
@@ -127,8 +133,11 @@ import MEANINGS from '../../data/tidy-ms-meanings.json';
     if (name === 'round_complete') window.dispatchEvent(new Event('typpy:round_complete'));
   }
 
-  var ROUND_MIN = 30, ROUND_MAX = 500;
+  var ROUND_MIN = 12, ROUND_MAX = 500;
   var roundChoice = '';
+  // first room is small (12); once it's cleared the next one refills itself with 30, buttons pick any size
+  var autoNext = false, sizeBtns = document.querySelectorAll('#sizes button');
+  sizeBtns.forEach(function (b) { b.addEventListener('click', function () { startRound(+b.textContent); focusGame(); }); });
 
   // Real rigid-body physics instead of a hand-rolled AABB stack — gravity,
   // resting, and crumbling when a support word is removed all fall out of
@@ -325,6 +334,8 @@ import MEANINGS from '../../data/tidy-ms-meanings.json';
     roundChoice = '';
     fillRoom(count);
     roundOpen = true; roundCounted = false; roundSize = count;
+    autoNext = false;
+    for (var b = 0; b < sizeBtns.length; b++) sizeBtns[b].classList.toggle('on', +sizeBtns[b].textContent === count);
   }
 
   // Each cleared word is replaced by a duplicate of a word still on screen —
@@ -578,10 +589,11 @@ import MEANINGS from '../../data/tidy-ms-meanings.json';
     remaining = 0;
     for (i = 0; i < words.length; i++) if (words[i].state !== 'leaving') remaining++;
     if (roundOpen && roundCounted && remaining === 0) {
-      roundOpen = false;
+      roundOpen = false; autoNext = true;
       track('round_complete', { room_size: roundSize, duration_s: Math.round((performance.now() - roundT0) / 1000) });
     }
     if (remaining === 0 && !buffer) idleT += dt; else idleT = 0;
+    if (autoNext && idleT > 2.4 && !roundChoice) startRound(30);
 
     refresh();
     setKeyboardMode();
@@ -812,7 +824,7 @@ import MEANINGS from '../../data/tidy-ms-meanings.json';
     });
   }
 
-  startRound(30);
+  startRound(12);
 
   focusGame();
   requestAnimationFrame(frame);

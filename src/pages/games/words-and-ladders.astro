@@ -163,8 +163,8 @@ const schema = [
     (2–6, with 6 most likely) is rolled. Letters fill along the snake path one at a time.
     When a word ends, only the <strong>last letter</strong> stays — that's what your next
     word must begin with.<br><br>
-    <strong>Links are random each game</strong> (7–10 pairs). Only the last letter triggers
-    a link — passing through one mid-word is ignored. Reach the crown to win.
+    <strong>There are always 4 ladders</strong>, random each game. Only the last letter triggers
+    a ladder — passing through one mid-word is ignored. With <em>Moving ladders</em> on, a ladder is replaced after you ride it (below the halfway mark) or pass its top (above it), and they stop moving once you reach the top row. Reach the crown to win.
   </p>
 
   <div class="game">
@@ -189,6 +189,7 @@ const schema = [
       <div class="row tools">
         <button type="button" id="hintBtn" class="secondary">Hint</button>
         <button type="button" id="soundBtn" class="secondary icon-btn" title="Toggle sound">🔊</button>
+        <button type="button" id="dynBtn" class="secondary" title="Ladders move as you climb">Moving ladders: on</button>
         <button type="button" id="resetBtn" class="secondary">Reset</button>
       </div>
       <div class="progress-wrap">
@@ -225,8 +226,10 @@ const schema = [
   var START = [0, 0];
   var GOAL  = [9, 0];
 
-  var LINK_MIN_PAIRS = 7;
-  var LINK_MAX_PAIRS = 10;
+  var LINK_COUNT = 4;
+  var visited = {};          // cells the player has occupied: new ladder ends avoid them
+  var ladderFrozen = false;  // set once the player reaches cell 90
+  var dynamicLadders = true; // button toggles; see reshuffleLadders()
 
   var POP_MS = 240;   // per-letter pop duration
 
@@ -433,31 +436,82 @@ const schema = [
   }
 
   // ===== LINK GENERATION =====
+  function idxPos(i) { var r = Math.floor(i / N), k = i % N; return [r, r % 2 === 0 ? k : N - 1 - k]; }
+  function endIdx(p) { return Math.max(snakeIndex(p[0][0], p[0][1]), snakeIndex(p[1][0], p[1][1])); }
+  function rowPoints(r) {
+    return LINK_PAIRS.reduce(function (n, p) { return n + (p[0][0] === r) + (p[1][0] === r); }, 0);
+  }
+  function dropPair(p) {
+    LINK_PAIRS.splice(LINK_PAIRS.indexOf(p), 1);
+    delete LINK_MAP[keyOf(p[0][0], p[0][1])];
+    delete LINK_MAP[keyOf(p[1][0], p[1][1])];
+  }
+  function addPair(A, B) {
+    LINK_PAIRS.push([A, B]);
+    LINK_MAP[keyOf(A[0], A[1])] = B;
+    LINK_MAP[keyOf(B[0], B[1])] = A;
+  }
+
+  // Adds one ladder: one end from cells [aLo,aHi], the other from [bLo,bHi], at least a row apart.
+  // Ends never sit on the start, the crown, a cell the player has occupied, another ladder end,
+  // and a row holds at most 2 ladder ends. softA: if no free cell is left for the A end (the drop-back
+  // end behind the player, which is all used up late in the game), it may reuse an occupied one. Returns false if no legal ladder was found.
+  function addLink(aLo, aHi, bLo, bHi, softA) {
+    if (aHi < aLo || bHi < bLo) return false;
+    var s0 = keyOf(START[0], START[1]), g0 = keyOf(GOAL[0], GOAL[1]);
+    for (var attempts = 0; attempts < 2000; attempts++) {
+      var a = aLo + Math.floor(Math.random() * (aHi - aLo + 1));
+      var b = bLo + Math.floor(Math.random() * (bHi - bLo + 1));
+      if (Math.abs(a - b) < N) continue;
+      var A = idxPos(a), B = idxPos(b), k1 = keyOf(A[0], A[1]), k2 = keyOf(B[0], B[1]);
+      if ((visited[k1] && !(softA && attempts > 1000)) || visited[k2] || LINK_MAP[k1] || LINK_MAP[k2]) continue;
+      if (k1 === s0 || k1 === g0 || k2 === s0 || k2 === g0) continue;
+      if (rowPoints(A[0]) >= 2 || rowPoints(B[0]) >= 2) continue;
+      addPair(A, B);
+      return true;
+    }
+    return false;
+  }
   function regenerateLinks() {
     LINK_PAIRS = [];
     LINK_MAP = {};
-    var target = LINK_MIN_PAIRS + Math.floor(Math.random() * (LINK_MAX_PAIRS - LINK_MIN_PAIRS + 1));
-    var used = {};
-    used[keyOf(START[0], START[1])] = true;
-    used[keyOf(GOAL[0], GOAL[1])] = true;
+    visited = {};
+    ladderFrozen = false;
+    while (LINK_PAIRS.length < LINK_COUNT && addLink(1, N * N - 2, 1, N * N - 2)) {}
+  }
 
-    var attempts = 0;
-    while (LINK_PAIRS.length < target && attempts < 4000) {
-      attempts++;
-      var r1 = Math.floor(Math.random() * N);
-      var c1 = Math.floor(Math.random() * N);
-      var r2 = Math.floor(Math.random() * N);
-      var c2 = Math.floor(Math.random() * N);
-      if (r1 === r2) continue;
-      var k1 = keyOf(r1, c1);
-      var k2 = keyOf(r2, c2);
-      if (used[k1] || used[k2]) continue;
-      used[k1] = true;
-      used[k2] = true;
-      LINK_PAIRS.push([[r1, c1], [r2, c2]]);
-      LINK_MAP[k1] = [r2, c2];
-      LINK_MAP[k2] = [r1, c1];
+  // Dynamic mode, one ladder at a time (idx = cell number 0-99 along the snake):
+  //  - below 50: the ladder just ridden is replaced by one entirely ahead of the player
+  //  - 50 to 89: each ladder whose top the player has passed is replaced (bottom below 50, top above 80)
+  //  - 90+: make sure 2 ladder ends sit on the top row, then freeze all shuffling
+  // Returns true if any ladder changed.
+  function reshuffleLadders(rodePair) {
+    if (!dynamicLadders || ladderFrozen) return false;
+    var idx = snakeIndex(cursorPos[0], cursorPos[1]), changed = false;
+    if (idx >= 90) {
+      ladderFrozen = true;
+      while (rowPoints(N - 1) < 2) {
+        var swap = LINK_PAIRS.filter(function (p) { return p[0][0] !== N - 1 && p[1][0] !== N - 1; })
+          .sort(function (x, y) { return endIdx(x) - endIdx(y); })[0]; // the one furthest behind goes first
+        if (!swap) break;
+        dropPair(swap);
+        if (!addLink(1, 80, idx + 1, N * N - 2, true)) { addPair(swap[0], swap[1]); break; }
+        changed = true;
+      }
+      return changed;
     }
+    if (idx < 50) {
+      if (!rodePair) return false;
+      dropPair(rodePair);
+      addLink(idx + 1, N * N - 2, idx + 1, N * N - 2);
+      return true;
+    }
+    LINK_PAIRS.filter(function (p) { return endIdx(p) < idx; }).forEach(function (p) {
+      dropPair(p);
+      addLink(1, 49, Math.max(81, idx + 1), N * N - 2, true);
+      changed = true;
+    });
+    return changed;
   }
 
   // ===== WEIGHTED MIN ROLL =====
@@ -700,6 +754,11 @@ const schema = [
       required = newRequired;
       words.push(placedWord);
       roundMin = rollMinLength();
+      placements.forEach(function (q) { visited[keyOf(q.pos[0], q.pos[1])] = 1; });
+      visited[keyOf(cursorPos[0], cursorPos[1])] = 1;
+      var lk = keyOf(lastOriginalPos[0], lastOriginalPos[1]);
+      var rode = teleported && LINK_PAIRS.filter(function (q) { return keyOf(q[0][0], q[0][1]) === lk || keyOf(q[1][0], q[1][1]) === lk; })[0];
+      var shifted = !isWin && reshuffleLadders(rode);
 
       if (isWin) {
         won = true;
@@ -717,6 +776,7 @@ const schema = [
                  " to row " + (newCursorPos[0] + 1) +
                  ", col " + (newCursorPos[1] + 1) + ".";
         }
+        if (shifted) msg += " The ladders have shifted.";
         msg += " Next word: min " + newEff + " letters, start with '" + required + "'.";
         setStatus(msg, "good");
       }
@@ -993,6 +1053,12 @@ const schema = [
       ensureAudio();
       playTick(880, 0.06);
     }
+  });
+
+  var dynBtn = document.getElementById("dynBtn");
+  dynBtn.addEventListener("click", function () {
+    dynamicLadders = !dynamicLadders;
+    dynBtn.textContent = "Moving ladders: " + (dynamicLadders ? "on" : "off");
   });
 
   resetBtn.addEventListener("click", function () {

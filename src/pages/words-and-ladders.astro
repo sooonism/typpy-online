@@ -11,7 +11,7 @@ const steps = [
   'Each round rolls a minimum word length from 2 to 6 letters, and 6 is the most likely roll. The cells that length would cover are outlined in orange, and the first one, where your word starts, pulses.',
   'Type a real English word at least that long. Its letters fill the path one at a time. Longer words are allowed, and they move you further.',
   'When the word ends, only its last letter stays on the board. Your next word has to start with that letter, and the game fills it into the input for you.',
-  'The board has 7 to 10 random pairs of linked cells. If the last letter of your word lands on a linked cell, you jump to its partner, which can be up or down the board. Passing through a link in the middle of a word does nothing.',
+  'The board has 4 random pairs of linked cells, which can shift as you climb (the "Moving ladders" button turns that off). If the last letter of your word lands on a linked cell, you jump to its partner, which can be up or down the board. Passing through a link in the middle of a word does nothing.',
   'To win, your last letter has to land exactly on the crown, so the final word must be exactly as long as the cells you have left.'
 ];
 
@@ -25,7 +25,7 @@ const tips = [
 const faqs = [
   ['What is Words and Ladders?', 'Words and Ladders is a free word game played on a 10 by 10 snakes-and-ladders board. You type real English words, the letters fill the board along a snake path, and you win by reaching the crown.'],
   ['How do the rules work?', 'Each round rolls a minimum word length from 2 to 6. Type a word at least that long and it fills the path. Only its last letter stays on the board, and your next word must start with that letter.'],
-  ['What are the links?', 'Each game has 7 to 10 random pairs of linked cells. If the last letter of your word lands on a linked cell, you jump to the partner cell, which can send you up or down the board. Links are random each game.'],
+  ['What are the links?', 'Each game has 4 random pairs of linked cells; with "Moving ladders" on, a ladder is replaced after you ride it (below the halfway mark) or pass its top (above it), and they stop moving once you reach the top row. If the last letter of your word lands on a linked cell, you jump to the partner cell, which can send you up or down the board. Links are random each game.'],
   ['Does it check that my word is real?', 'Yes. Words are checked against an English dictionary, and common plurals and verb endings such as -s, -ed and -ing are accepted. A word that is not accepted shakes the input so you can try again.'],
   ['Is there a timer or a score?', 'No. There is no clock, no score and no lives. The game ends when you reach the crown, and you can reset for a new board with new links at any time.'],
   ['How do I win?', 'Land the last letter of a word exactly on the crown in the top-left corner. Near the end the final word must be exactly as long as the cells that remain.'],
