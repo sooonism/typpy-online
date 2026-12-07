@@ -115,6 +115,8 @@ const schema = [
   .feedback{min-height:26px;margin:14px 0 4px;text-align:center;font-weight:600}
   .feedback.good{color:#5d7d45}
   .feedback.bad{color:var(--danger)}
+  .hintbtn{display:block;margin:10px auto 0;padding:8px 16px;font:inherit;font-size:13px;font-weight:600;color:var(--muted);background:none;border:1px solid var(--edge);border-radius:999px;cursor:pointer}
+  .hintbtn:disabled{opacity:.4;cursor:default}
   .playfoot{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;letter-spacing:.12em;color:var(--muted);font-weight:700}
   .over-trophy{font-size:56px;text-align:center;margin:0 0 8px;display:none}
   .over-trophy.show{display:block}
@@ -152,7 +154,7 @@ const schema = [
   <div class="card" id="card">
     <section id="screen-start" class="screen active">
       <h1>Jumble</h1>
-      <p class="sub">The <strong>first and last letters</strong> stay put; the middle is shuffled. Type the word and press Enter. Each solve makes the next word one letter longer — reach <strong>13 letters</strong> before you lose three lives.</p>
+      <p class="sub">The <strong>first and last letters</strong> stay put; the middle is shuffled. Type the word and press Enter. Each solve makes the next word one letter longer — reach <strong>13 letters</strong> before you lose three lives. You get <strong>5 hints</strong> per game; each one reveals the next letter.</p>
       <div class="example"><span>t<i>rcaek</i>r</span><span class="arrow">→</span><span>tracker</span></div>
       <button class="btn" id="btn-start">Start</button>
     </section>
@@ -168,6 +170,7 @@ const schema = [
       <div class="scrambled" id="scrambled"></div>
       <input id="answer" class="answer" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="type the word…" />
       <div class="feedback" id="feedback">&nbsp;</div>
+      <button type="button" class="hintbtn" id="hintBtn"></button>
       <div class="playfoot"><span id="streakTxt">STREAK 0</span><span id="goalTxt">NEXT 7</span></div>
     </section>
     <section id="screen-over" class="screen">
@@ -186,7 +189,7 @@ const schema = [
 </div>
 <script is:inline>
 (function () {
-  var MIN = 6, MAX = 13, LIVES = 3;
+  var MIN = 6, MAX = 13, LIVES = 3, HINTS = 5;
   var WORDS = {
     6: "anchor bridge candle dragon forest garden hammer island jungle kitten ladder marble nobody orange pencil rabbit silver tunnel window yellow".split(" "),
     7: "balance captain diamond economy factory gallery harvest imagine journey kingdom lantern machine network opinion pattern quantum rainbow science teacher venture".split(" "),
@@ -220,6 +223,8 @@ const schema = [
     $("score").textContent = S.score;
     $("lives").textContent = "♥".repeat(Math.max(0, S.lives)) || "—";
     $("len").textContent = S.len;
+    $("hintBtn").textContent = "Hint (" + S.hints + " left)";
+    $("hintBtn").disabled = S.hints <= 0 || S.locked;
     $("streakTxt").textContent = "STREAK " + S.streak;
     $("goalTxt").textContent = S.len < MAX ? "NEXT " + (S.len + 1) : "FINAL WORD";
     $("progressFill").style.width = ((S.len - MIN) / (MAX - MIN)) * 100 + "%";
@@ -230,7 +235,7 @@ const schema = [
   function nextWord() {
     var pool = WORDS[S.len], w;
     do { w = pool[Math.floor(Math.random() * pool.length)]; } while (w === S.word && pool.length > 1);
-    S.word = w; S.locked = false;
+    S.word = w; S.locked = false; S.shown = 1; // letters revealed from the front (the first is always shown)
     var sc = scramble(w);
     $("scrambled").innerHTML = '<span class="end">' + sc[0] + '</span>' + sc.slice(1, -1) + '<span class="end">' + sc.slice(-1) + '</span>';
     $("scrambled").setAttribute("aria-label", "Scrambled word, " + sc.length + " letters");
@@ -241,7 +246,7 @@ const schema = [
 
   function start() {
     clearTimeout(timer);
-    S = { len: MIN, lives: LIVES, score: 0, solved: 0, misses: 0, streak: 0, best: 0, word: "", locked: false };
+    S = { len: MIN, lives: LIVES, score: 0, solved: 0, misses: 0, streak: 0, best: 0, word: "", locked: false, hints: HINTS, shown: 1 };
     var l = $("progressLabels"); l.innerHTML = "";
     for (var n = MIN; n <= MAX; n++) { var s = document.createElement("span"); s.textContent = n; l.appendChild(s); }
     show("play");
@@ -261,11 +266,20 @@ const schema = [
     $("btn-again").focus();
   }
 
+  // a hint reveals the next letter in order; hints are per game, not per word
+  function hint() {
+    if (!S || S.locked || S.hints <= 0 || S.shown >= S.word.length - 1) return;
+    S.hints--; S.shown++;
+    feedback(S.word.split("").map(function (c, i) { return i < S.shown || i === S.word.length - 1 ? c : "_"; }).join(" "), "");
+    hud();
+    $("answer").focus();
+  }
+
   function submit() {
     if (!S || S.locked) return;
     var guess = $("answer").value.trim().toLowerCase();
     if (!guess) return;
-    S.locked = true; $("answer").disabled = true;
+    S.locked = true; $("answer").disabled = true; $("hintBtn").disabled = true;
     if (guess === S.word) {
       var pts = S.len * 10 + S.streak * 5;
       S.score += pts; S.solved++; S.streak++; S.best = Math.max(S.best, S.streak);
@@ -284,6 +298,8 @@ const schema = [
 
   $("btn-start").addEventListener("click", start);
   $("btn-again").addEventListener("click", start);
+  $("hintBtn").addEventListener("click", hint);
+  $("hintBtn").addEventListener("pointerdown", function (e) { e.preventDefault(); }); // keep the keyboard open on phones
   $("answer").addEventListener("keydown", function (e) { if (e.key === "Enter") submit(); });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Enter" && screens.start.classList.contains("active")) start();
