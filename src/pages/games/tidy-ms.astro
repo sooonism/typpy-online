@@ -75,6 +75,8 @@ const schema = [
   #sizes button { font:500 12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:#8a7a66; background:none; border:0; border-radius:999px; padding:6px 10px; cursor:pointer; letter-spacing:0.04em; }
   #sizes button.on { background:rgba(138,122,102,0.16); color:#5e5141; }
   html.framed #sizes { display:none; }
+  #stats { position:fixed; left:14px; bottom:12px; z-index:10; font:500 12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:#8a7a66; letter-spacing:0.04em; opacity:0.5; pointer-events:none; }
+  html.framed #stats { display:none; }
   .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 </style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-FKXKL01WVD"></script>
@@ -96,6 +98,7 @@ const schema = [
 <h1 class="sr-only">Tidy Bahasa Melayu: permainan menaip yang tenang</h1>
 <p class="sr-only" lang="ms">Tidy Bahasa Melayu ialah permainan menaip percuma tanpa pemasa. Taip 3000 perkataan Melayu paling lazim untuk mengosongkan bilik; maksud bahasa Inggeris dipaparkan bagi setiap perkataan. Pilih saiz bilik dari 30 hingga 500 perkataan.</p>
 <canvas id="c" tabindex="0"></canvas>
+<div id="stats"></div>
 <div id="sizes"><button>12</button><button>30</button><button>50</button><button>100</button><button>200</button><button>500</button></div>
 <input id="mi" type="text" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-label="Type here" tabindex="-1" />
 <script>
@@ -135,6 +138,31 @@ import MEANINGS from '../../data/tidy-ms-meanings.json';
 
   var ROUND_MIN = 12, ROUND_MAX = 500;
   var roundChoice = '';
+  // daily streak + lifetime words typed, kept in this browser only (localStorage, shared by all Tidy versions)
+  var statsEl = document.getElementById('stats');
+  function dayKey(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function loadStats() {
+    var s = { words: 0, streak: 0, last: '' };
+    try { s = Object.assign(s, JSON.parse(localStorage.getItem('typpy.tidy') || '{}')); } catch (e) {}
+    return s;
+  }
+  function showStats(s) {
+    var y = new Date(); y.setDate(y.getDate() - 1);
+    var alive = s.last === dayKey(new Date()) || s.last === dayKey(y);
+    statsEl.textContent = (alive && s.streak ? s.streak + '-day streak · ' : '') + (s.words ? s.words + ' words typed' : '');
+  }
+  function countWord() {
+    var s = loadStats(), now = new Date(), today = dayKey(now);
+    if (s.last !== today) {
+      var y = new Date(); y.setDate(y.getDate() - 1);
+      s.streak = s.last === dayKey(y) ? s.streak + 1 : 1;
+      s.last = today;
+    }
+    s.words++;
+    try { localStorage.setItem('typpy.tidy', JSON.stringify(s)); } catch (e) {}
+    showStats(s);
+  }
+  showStats(loadStats());
   // first room is small (12); once it's cleared the next one refills itself with 30, buttons pick any size
   var autoNext = false, sizeBtns = document.querySelectorAll('#sizes button');
   sizeBtns.forEach(function (b) { b.addEventListener('click', function () { startRound(+b.textContent); focusGame(); }); });
@@ -503,6 +531,7 @@ import MEANINGS from '../../data/tidy-ms-meanings.json';
     if (roundOpen && !roundCounted) { roundCounted = true; roundT0 = performance.now(); track('round_start', { room_size: roundSize }); }
 
     if (exact) {
+      countWord();
       var target = exact.text;  // accented labels like 'qué'/'que' never collide: pool is deduped on key
       var toClear = [];
       for (var k = 0; k < words.length; k++) {
