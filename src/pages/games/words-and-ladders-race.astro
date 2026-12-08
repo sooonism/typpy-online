@@ -108,11 +108,14 @@ const image = 'https://typpy.online/og/default.png';
   .standings{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:6px}
   .standings li.me{border-color:rgb(206,106,58)}
   .racers{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#6d5f4e}
-  .racer{display:grid;grid-template-columns:12px 112px 1fr 44px;gap:8px;align-items:center}
+  .racer{display:grid;grid-template-columns:12px 112px 1fr 60px;gap:8px;align-items:center}
   .racer .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .racer .bar{height:6px;background:#e6dbcb;border-radius:99px;overflow:hidden}
   .racer .bar i{display:block;height:100%;transition:width .3s}
-  .racer .st{text-align:right;color:#8a7a66}
+  .racer .st{text-align:right;color:#8a7a66;white-space:nowrap}
+  .racer.turn{color:#4a3f31;font-weight:700}
+  .status.wait{color:#6d5f4e;border-color:#d6c9b4;background:#eee9e0}
+  .panel.waiting #playRow,.panel.waiting .req-grid,.panel.waiting #hintBtn{opacity:.4;filter:grayscale(1);pointer-events:none}
   dialog .row{margin-top:6px}
   dialog h2{margin:0 0 10px;font-size:20px}
 
@@ -166,9 +169,10 @@ const image = 'https://typpy.online/og/default.png';
   <dialog id="rules"><p id="rulesText"></p><p><a href="/words-and-ladders/" style="color:rgb(206,106,58);font-weight:600">Read the full guide</a></p><button type="button" id="rulesClose">Got it</button></dialog>
   <h1>Words and Ladders: Race</h1>
   <p class="sub">
-    Everyone climbs the <strong>same board</strong>. Start at the lower-left cell. Each turn a random
-    <strong>minimum word length</strong> (2&ndash;6) is rolled, and it is the same roll for every player. Letters fill
-    along the snake path; when a word ends only the <strong>last letter</strong> stays, and your next word must begin with it.<br><br>
+    Everyone climbs the <strong>same board</strong>, <strong>one player at a time</strong>. Start at the lower-left cell.
+    On your turn a random <strong>minimum word length</strong> (2&ndash;6) is rolled. Letters fill along the snake path in
+    your colour, everyone watches your word appear, and when it ends only the <strong>last letter</strong> stays, so all
+    can see who is where. Your next word must begin with it. A turn lasts 60 seconds, then it passes on.<br><br>
     There are <strong>4 ladders</strong>, identical for everyone and fixed for the whole race. Only the last letter
     triggers a ladder, and one can send you up or down. Reach the crown first. The race ends when everyone but the
     last player has finished. You get 3 hints.
@@ -217,7 +221,7 @@ const image = 'https://typpy.online/og/default.png';
         </div>
       </div>
       <div id="racers" class="racers" aria-label="Race standings"></div>
-      <div class="row">
+      <div class="row" id="playRow">
         <input id="wordInput" placeholder="Type a word..." autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" />
         <button type="button" id="submitBtn">Place</button>
       </div>
@@ -570,6 +574,9 @@ const image = 'https://typpy.online/og/default.png';
     statusEl.className = "status" + (kind ? " " + kind : "");
   }
 
+  // Only the player whose turn it is may type, and only once every move on the board has finished animating.
+  function canType() { return !!(racing && room && room.phase === "playing" && room.turn === myPid && !won && !busy && !placing); }
+
   function updateUI() {
     nextEl.textContent = won ? "-" : (required || "ANY");
 
@@ -594,11 +601,12 @@ const image = 'https://typpy.online/og/default.png';
 
     linkCountEl.textContent = LINK_PAIRS.length;
 
-    hintBtn.disabled = won || placing || !racing || hintsLeft <= 0;
+    var can = canType();
+    hintBtn.disabled = !can || hintsLeft <= 0;
     hintBtn.textContent = "Hint (" + hintsLeft + ")";
-    submitBtn.disabled = won || placing || !racing;
-    input.disabled = won || !racing;
-    input.readOnly = placing;
+    submitBtn.disabled = !can;
+    input.disabled = !can;
+    panelEl.classList.toggle("waiting", !can);
 
     soundBtn.textContent = soundOn ? "🔊" : "🔇";
   }
@@ -617,7 +625,7 @@ const image = 'https://typpy.online/og/default.png';
     for (var k in animLetters) {
       if (now - animLetters[k] < POP_MS + 60) { any = true; break; }
     }
-    if (any || placing) {
+    if (any || busy) {
       requestAnimationFrame(animFrame);
     } else {
       animLoopRunning = false;
@@ -626,8 +634,8 @@ const image = 'https://typpy.online/og/default.png';
 
   // ===== PLACE WORD =====
   function placeWord(raw) {
-    if (placing || !racing) return;
     if (won) { setStatus("You have finished. Waiting for the others.", "warn"); return; }
+    if (!canType()) { if (room && room.turn !== myPid) setStatus("It isn't your turn yet.", "warn"); return; }
 
     if (!DICT && !dictFailed) { setStatus("The dictionary is still loading, try again in a moment.", "warn"); return; }
     ensureAudio();
@@ -661,148 +669,125 @@ const image = 'https://typpy.online/og/default.png';
       return;
     }
 
-    // Build placements along the snake
-    var placements = [];
-    var pos = [cursorPos[0], cursorPos[1]];
-    for (var i = 0; i < word.length; i++) {
-      placements.push({ pos: [pos[0], pos[1]], ch: word.charAt(i) });
-      if (i < word.length - 1) pos = snakeNext(pos[0], pos[1]);
-    }
-
-    var lastP = placements[placements.length - 1];
-    var lastOriginalPos = [lastP.pos[0], lastP.pos[1]];
-    var linkTarget = LINK_MAP[keyOf(lastP.pos[0], lastP.pos[1])];
-    var teleported = !!linkTarget;
-
-    var newCursorPos = teleported ? [linkTarget[0], linkTarget[1]] : [lastP.pos[0], lastP.pos[1]];
-    var newRequired = lastP.ch;
-    var placedWord = word;
-    var isWin = (newCursorPos[0] === GOAL[0] && newCursorPos[1] === GOAL[1]);
+    // Where the word ends, and where the ladder (if any) takes the player. The server relays this to everyone.
+    var endIdx = idxCursor + word.length - 1;
+    var endPos = idxPos(endIdx);
+    var linkTarget = LINK_MAP[keyOf(endPos[0], endPos[1])];
+    var to = linkTarget ? snakeIndex(linkTarget[0], linkTarget[1]) : endIdx;
 
     if (!words.length) { roundT0 = performance.now(); track("round_start", { room_size: room ? room.players.length : 1 }); }
 
-    // Freeze input
     placing = true;
     input.value = "";
-    input.readOnly = true;
-    submitBtn.disabled = true;
-    hintBtn.disabled = true;
+    updateUI();
+    function failed(msg) { placing = false; input.value = word; setStatus(msg, "bad"); updateUI(); }
+    var sent = push("move", { word: word, to: to }, function (status, resp) {
+      if (status !== "ok") failed(resp.reason === "not_your_turn" ? "It isn't your turn yet." : "That word couldn't be sent. Try again.");
+    });
+    if (!sent) failed("Not connected. Reconnecting…");
+  }
 
-    letters = {};
-    animLetters = {};
+  // ===== MOVES: every client (the mover included) animates the same word from the server's broadcast =====
+  var moveQueue = [], busy = false, animPid = null, animColor = "#4a3f31", shown = {}, seenN = 0, note = "";
 
-    // Animation timing: total ~2.5s max, per-letter 50-140ms
-    var perLetter = Math.max(50, Math.min(140, 2800 / placements.length));
-    var myToken = ++animToken;
-    var lastSound = 0;
+  function colorOf(pid) { return COLORS[(pid - 1) % 4]; }
+  function syncShown() { shown = {}; room.players.forEach(function (p) { shown[p.pid] = { idx: p.idx, req: p.required }; }); }
+  function resetAnim() { animToken++; clearAnimTimeouts(); moveQueue = []; busy = false; animPid = null; placing = false; letters = {}; animLetters = {}; note = ""; }
 
-    function step() {
+  function applyMe() { // our own cursor etc. come from the server's record of us
+    var me = room.players.filter(function (p) { return p.pid === myPid; })[0];
+    if (!me) return;
+    cursorPos = idxPos(me.idx); required = me.required; won = !!me.rank;
+    words = new Array(me.words);
+    roundMin = ROLLS[Math.min(me.words, ROLLS.length - 1)];
+  }
+
+  function playMove(m) {
+    moveQueue.push(m);
+    if (!busy) nextMove();
+  }
+
+  function nextMove() {
+    var m = moveQueue.shift();
+    if (!m) { busy = false; animPid = null; letters = {}; animLetters = {}; applyMe(); turnStatus(); updateUI(); render(); maybeResults(); return; }
+    busy = true; animPid = m.pid; animColor = colorOf(m.pid); note = "";
+    var myToken = ++animToken, mine = m.pid === myPid, word = m.word, len = word.length;
+    var endIdx = m.from + len - 1, teleported = m.to !== endIdx;
+    var perLetter = Math.max(50, Math.min(140, 2800 / len)), i = 0, lastSound = 0;
+    letters = {}; animLetters = {};
+    updateUI();
+
+    function place() {
       if (animToken !== myToken) return;
-
-      var idx = 0;
-
-      function placeNext() {
-        if (animToken !== myToken) return;
-
-        if (idx >= placements.length) {
-          // All letters placed — hold briefly then finish
-          scheduleAnim(afterAllPlaced, 320);
-          return;
-        }
-
-        var p = placements[idx];
-        var k = keyOf(p.pos[0], p.pos[1]);
-        letters[k] = p.ch;
-        animLetters[k] = performance.now();
-
-        var now = performance.now();
-        if (now - lastSound >= 50) {
-          // Rising pitch per letter, capped so it doesn't get shrill
-          var baseFreq = 620 + Math.min(520, idx * 55);
-          var vol = 0.065 + Math.min(0.04, idx * 0.004);
-          playTick(baseFreq, vol);
-          lastSound = now;
-        }
-
-        startAnimLoop();
-        idx++;
-        scheduleAnim(placeNext, perLetter);
-      }
-
-      placeNext();
+      if (i >= len) { scheduleAnim(after, 320); return; }
+      var pos = idxPos(m.from + i), k = keyOf(pos[0], pos[1]), now = performance.now();
+      letters[k] = word.charAt(i);
+      animLetters[k] = now;
+      if (now - lastSound >= 50) { playTick(620 + Math.min(520, i * 55), 0.065 + Math.min(0.04, i * 0.004)); lastSound = now; }
+      startAnimLoop();
+      i++;
+      scheduleAnim(place, perLetter);
     }
 
-    function afterAllPlaced() {
+    function after() {
       if (animToken !== myToken) return;
+      if (!teleported) { done(); return; }
+      playJump();
+      var ep = idxPos(endIdx), tp = idxPos(m.to), tk = keyOf(tp[0], tp[1]);
+      delete letters[keyOf(ep[0], ep[1])];
+      delete animLetters[keyOf(ep[0], ep[1])];
+      letters[tk] = word.charAt(len - 1);
+      animLetters[tk] = performance.now();
+      startAnimLoop();
+      scheduleAnim(done, 420);
+    }
 
-      if (teleported) {
-        // Jump sound + move last letter to link target
-        playJump();
-        var lastK = keyOf(lastOriginalPos[0], lastOriginalPos[1]);
-        var targetK = keyOf(newCursorPos[0], newCursorPos[1]);
-        delete letters[lastK];
-        delete animLetters[lastK];
-        letters[targetK] = newRequired;
-        animLetters[targetK] = performance.now();
-        startAnimLoop();
-        scheduleAnim(finalize, 420);
+    function done() {
+      if (animToken !== myToken) return;
+      shown[m.pid] = { idx: m.to, req: word.charAt(len - 1) };
+      letters = {}; animLetters = {};
+      var who = room.players.filter(function (p) { return p.pid === m.pid; })[0];
+      if (mine) {
+        placing = false;
+        applyMe();
+        if (won) {
+          playWin();
+          track("round_complete", { room_size: room.players.length, words: words.length, duration_s: Math.round((performance.now() - roundT0) / 1000) });
+          note = "You reached the crown! '" + word + "' wins the game!";
+        } else {
+          note = "Placed '" + word + "'." + (teleported ? " LADDER! Jumped from cell " + (endIdx + 1) + " to cell " + (m.to + 1) + "." : "");
+        }
       } else {
-        finalize();
+        note = (who ? who.name : "Someone") + " played '" + word + "'." + (teleported ? " LADDER!" : "") + (who && who.rank ? " They reached the crown." : "");
       }
+      nextMove();
     }
 
-    function finalize() {
-      if (animToken !== myToken) return;
+    place();
+  }
 
-      // Keep only the last letter
-      letters = {};
-      letters[keyOf(newCursorPos[0], newCursorPos[1])] = newRequired;
-      animLetters = {};
-
-      cursorPos = newCursorPos;
-      required = newRequired;
-      words.push(placedWord);
-      roundMin = ROLLS[Math.min(words.length, ROLLS.length - 1)]; // same roll sequence for every player
-      placements.forEach(function (q) { visited[keyOf(q.pos[0], q.pos[1])] = 1; });
-      visited[keyOf(cursorPos[0], cursorPos[1])] = 1;
-      var lk = keyOf(lastOriginalPos[0], lastOriginalPos[1]);
-      var rode = teleported && LINK_PAIRS.filter(function (q) { return keyOf(q[0][0], q[0][1]) === lk || keyOf(q[1][0], q[1][1]) === lk; })[0];
-      var shifted = !isWin && reshuffleLadders(rode);
-
-      if (isWin) {
-        won = true;
-        playWin();
-        track("round_complete", { room_size: room ? room.players.length : 1, words: words.length, duration_s: Math.round((performance.now() - roundT0) / 1000) });
-        setStatus("You reached the crown! '" + placedWord + "' wins the game!", "win");
-      } else {
-        var newIdx = snakeIndex(cursorPos[0], cursorPos[1]);
-        var newRem = N * N - newIdx;
-        var newEff = Math.min(roundMin, newRem);
-        var msg = "Placed '" + placedWord + "'.";
-        if (teleported) {
-          msg += " LADDER! Jumped from row " + (lastOriginalPos[0] + 1) +
-                 ", col " + (lastOriginalPos[1] + 1) +
-                 " to row " + (newCursorPos[0] + 1) +
-                 ", col " + (newCursorPos[1] + 1) + ".";
-        }
-        if (shifted) msg += " The ladders have shifted.";
-        msg += " Next word: min " + newEff + " letters, start with '" + required + "'.";
-        setStatus(msg, "good");
-      }
-
-      placing = false;
-      sendProgress();
-      render();
-      updateUI();
-      if (!won) input.focus(); // the "Start with" box shows the required letter; typing it again is up to the player
+  // Status line: whose turn it is. Greys out our controls unless it is us (see updateUI).
+  function turnStatus() {
+    if (!room || room.phase !== "playing" || !racing) return;
+    var who = room.players.filter(function (p) { return p.pid === room.turn; })[0];
+    statusEl.style.borderLeft = "";
+    if (won) { setStatus(note || "You have finished. Waiting for the others.", "win"); return; }
+    if (!who) return;
+    var pre = note ? note + " " : "";
+    if (who.pid === myPid) {
+      var eff = Math.min(roundMin, N * N - snakeIndex(cursorPos[0], cursorPos[1]));
+      var ex = !words.length ? HINT_WORDS.filter(function (w) { return w.length === eff; }) : [];
+      setStatus(pre + "Your turn! " + (required ? "Start with '" + required + "', at least " : "Any first letter, at least ") + eff + " letters." + (ex.length ? " Try " + ex[Math.floor(Math.random() * ex.length)] + "." : ""), "good");
+    } else {
+      input.value = "";
+      setStatus(pre + who.name + " is up. Wait for your turn…", "wait");
     }
-
-    step();
+    statusEl.style.borderLeft = "5px solid " + colorOf(who.pid);
   }
 
   // ===== HINT =====
   function suggestHint() {
-    if (won || placing || !racing || hintsLeft <= 0) return;
+    if (!canType() || hintsLeft <= 0) return;
 
     var idxCursor = snakeIndex(cursorPos[0], cursorPos[1]);
     var remaining = N * N - idxCursor;
@@ -947,15 +932,17 @@ const image = 'https://typpy.online/og/default.png';
     }
 
     // Minimum-length guide: orange outline on the cells the next word must cover
-    if (!won && !placing) {
+    if (canType()) {
       var mp = [cursorPos[0], cursorPos[1]];
       var mEff = Math.min(roundMin, N * N - snakeIndex(mp[0], mp[1]));
       var pulse = 0.5 + 0.5 * Math.sin(performance.now() / 260);
       for (var mi = 0; mi < mEff && mp; mi++) {
-        ctx.strokeStyle = mi === 0 ? "rgba(206,106,58," + (0.45 + 0.55 * pulse) + ")" : "rgb(206,106,58)";
+        ctx.strokeStyle = mi === 0 ? "rgba(74,63,49," + (0.45 + 0.55 * pulse) + ")" : "rgba(74,63,49,.8)"; // dark dashes: orange is a player colour
         ctx.lineWidth = mi === 0 ? 2.5 + 2 * pulse : 2.5;
+        ctx.setLineDash([5, 4]);
         var mxy = cellXY(mp[0], mp[1]);
         ctx.strokeRect(mxy.x + 2.5, mxy.y + 2.5, CELL - 5, CELL - 5);
+        ctx.setLineDash([]);
         mp = snakeNext(mp[0], mp[1]);
       }
     }
@@ -1009,11 +996,43 @@ const image = 'https://typpy.online/og/default.png';
     ctx.textAlign = "left"; ctx.textBaseline = "top";
     ctx.fillText("START", sPos.x + 5, sPos.y + 5);
 
-    // Letters (with pop animation)
-    ctx.fillStyle = "#4a3f31";
+    // Each player's last letter, in their colour, on the cell they stand on (the cell is tinted too).
+    // Players sharing a cell get a quarter each. The player whose word is animating is drawn by the code below.
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     var now = performance.now();
+    if (room && room.phase !== "lobby") {
+      var stand = {};
+      room.players.forEach(function (p) {
+        if (p.left || p.pid === animPid) return;
+        var sh = shown[p.pid] || { idx: 0, req: null }, sp = idxPos(sh.idx), sk = keyOf(sp[0], sp[1]);
+        (stand[sk] = stand[sk] || []).push({ p: p, req: sh.req, r: sp[0], c: sp[1] });
+      });
+      var pulseT = 0.5 + 0.5 * Math.sin(now / 300);
+      Object.keys(stand).forEach(function (sk) {
+        var g = stand[sk], many = g.length > 1, cxy = cellXY(g[0].r, g[0].c);
+        g.forEach(function (e, gi) {
+          var col = colorOf(e.p.pid), qx = cxy.x + (many ? (gi % 2) * CELL / 2 : 0), qy = cxy.y + (many ? (gi < 2 ? 0 : CELL / 2) : 0);
+          var qw = many ? CELL / 2 : CELL;
+          ctx.globalAlpha = 0.2; ctx.fillStyle = col; ctx.fillRect(qx + 2, qy + 2, qw - 4, qw - 4); ctx.globalAlpha = 1;
+          ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.strokeRect(qx + 3, qy + 3, qw - 6, qw - 6);
+          if (room.turn === e.p.pid) { // whose turn: a pulsing outline
+            ctx.globalAlpha = 0.35 + 0.65 * pulseT; ctx.lineWidth = 3; ctx.strokeRect(qx + 0.5, qy + 0.5, qw - 1, qw - 1); ctx.globalAlpha = 1;
+          }
+          ctx.fillStyle = col;
+          if (e.req) {
+            ctx.font = "bold " + (many ? 15 : 22) + "px ui-monospace, Menlo, Consolas, monospace";
+            ctx.fillText(e.req, qx + qw / 2, qy + qw / 2 + 1);
+          } else { // nobody has typed yet: the player's initial on the start cell
+            ctx.font = "bold " + (many ? 12 : 16) + "px system-ui, sans-serif";
+            ctx.fillText(e.p.name.charAt(0).toUpperCase(), qx + qw / 2, qy + qw / 2 + 1);
+          }
+        });
+      });
+    }
+
+    // The word being typed right now (pop animation), in the mover's colour
+    ctx.fillStyle = animColor;
     var letterKeys = Object.keys(letters);
     for (var lk = 0; lk < letterKeys.length; lk++) {
       var kk = letterKeys[lk];
@@ -1037,17 +1056,6 @@ const image = 'https://typpy.online/og/default.png';
       ctx.fillText(letters[kk], 0, 1);
       ctx.restore();
     }
-
-    // Other racers: a coloured token on the cell each one is standing on
-    if (room && room.phase !== "lobby") room.players.forEach(function (p) {
-      if (p.pid === myPid || p.left) return;
-      var tp = idxPos(p.idx), tc = cellCenter(tp[0], tp[1]), sl = (p.pid - 1) % 4;
-      var tx = tc.x + (sl % 2 ? 13 : -13), ty = tc.y + (sl < 2 ? -13 : 13);
-      ctx.fillStyle = COLORS[sl];
-      ctx.beginPath(); ctx.arc(tx, ty, 7, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#fff"; ctx.font = "bold 9px system-ui, sans-serif";
-      ctx.fillText(p.name.charAt(0).toUpperCase(), tx, ty + 0.5);
-    });
 
     // Win glow
     if (won) {
@@ -1120,7 +1128,7 @@ const image = 'https://typpy.online/og/default.png';
   // ===== RACE (multiplayer over rimba_backend's Phoenix channel "ladder:CODE") =====
   // The room lives on the server; the host's browser picks the ladders and the roll sequence at Start,
   // the server relays them, so every player renders the identical board. Progress is a cell-index snapshot.
-  var COLORS = ["#ce6a3a", "#4f8f92", "#8a6fb0", "#b08a2f"];
+  var COLORS = ["#ce6a3a", "#2f6fb8", "#b8458a", "#a8841a"]; // no teal: that is the ladder colour
   var CODE_RE = /^[A-HJ-KM-NP-Z2-9]{6}$/;
   var HOST = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "localhost:4001" : "api.rimbasystem.com";
   var TLS = location.protocol === "https:" ? "s" : "";
@@ -1134,7 +1142,7 @@ const image = 'https://typpy.online/og/default.png';
     unreachable: "Can't reach the multiplayer server right now. Check your connection and try again, or play solo."
   };
 
-  var ROLLS = [], room = null, myPid = null, racing = false, localPhase = "", hintsLeft = 3, resultsShown = false;
+  var turnEnd = 0, ROLLS = [], room = null, myPid = null, racing = false, localPhase = "", hintsLeft = 3, resultsShown = false;
   var ws = null, topic = "", joinRef = "", seq = 0, pending = {}, hbTimer = null, retryTimer = null, joinTimer = null;
   var retries = 0, leaving = false, joined = false;
 
@@ -1173,7 +1181,7 @@ const image = 'https://typpy.online/og/default.png';
     mine.onopen = function () {
       joinRef = String(++seq);
       pending[joinRef] = onJoinReply;
-      mine.send(JSON.stringify([joinRef, joinRef, topic, "phx_join", { v: 1, key: myKey, name: savedName() }]));
+      mine.send(JSON.stringify([joinRef, joinRef, topic, "phx_join", { v: 2, key: myKey, name: savedName() }]));
       hbTimer = setInterval(function () { if (mine.readyState === 1) mine.send(JSON.stringify([null, String(++seq), "phoenix", "heartbeat", {}])); }, 30000);
     };
     mine.onmessage = function (m) {
@@ -1209,7 +1217,6 @@ const image = 'https://typpy.online/og/default.png';
     if (status === "ok") {
       joined = true; retries = 0; myPid = resp.pid;
       onState(resp.room);
-      if (racing) sendProgress(); // re-send our latest cell after a dropped connection
     } else if (room && resp.reason === "not_found") {
       onClosed();
     } else {
@@ -1226,7 +1233,7 @@ const image = 'https://typpy.online/og/default.png';
 
   function resetLocal() {
     racing = false; localPhase = ""; room = null; myPid = null; won = false; resultsShown = false;
-    animToken++; clearAnimTimeouts(); placing = false;
+    resetAnim();
     if (resEl.open) resEl.close();
   }
 
@@ -1248,10 +1255,24 @@ const image = 'https://typpy.online/og/default.png';
       renderLobby();
     } else {
       if (localPhase !== "playing") beginRace(me);
-      renderRacers(); render();
-      if (me && (me.rank || s.phase === "finished")) openResults(false);
-      else if (resEl.open) renderResults(false);
+      var m = s.last;
+      if (m && m.n > seenN) {
+        if (m.n === seenN + 1) playMove(m); else { syncShown(); placing = false; } // a gap means we missed moves: just jump
+        seenN = m.n;
+      }
+      if (!busy) { applyMe(); turnStatus(); }
+      turnEnd = performance.now() + (s.turn_ms || 0);
+      renderRacers(); updateUI(); render();
+      maybeResults();
     }
+  }
+
+  // The standings wait until the last word on the board has finished animating.
+  function maybeResults() {
+    if (busy || !room || room.phase === "lobby") return;
+    var me = room.players.filter(function (p) { return p.pid === myPid; })[0];
+    if (me && (me.rank || room.phase === "finished")) openResults(false);
+    else if (resEl.open) renderResults(false);
   }
 
   function onClosed() {
@@ -1265,19 +1286,15 @@ const image = 'https://typpy.online/og/default.png';
     ROLLS = room.rolls;
     LINK_PAIRS = []; LINK_MAP = {};
     room.links.forEach(function (l) { addPair(l[0], l[1]); });
-    animToken++; clearAnimTimeouts(); placing = false;
-    visited = {}; letters = {}; animLetters = {}; words = [];
-    won = false; hintsLeft = 3; cursorPos = [START[0], START[1]]; required = null;
-    var resume = room.phase === "finished" || !!(me && (me.idx > 0 || me.words > 0)); // refreshed mid-race
-    if (resume && me) {
-      cursorPos = idxPos(me.idx); required = me.required; won = me.idx === N * N - 1;
-      for (var i = 0; i < me.words; i++) words.push("?");
-      if (required) letters[keyOf(cursorPos[0], cursorPos[1])] = required;
-    }
-    roundMin = ROLLS[Math.min(words.length, ROLLS.length - 1)];
+    resetAnim();
+    visited = {}; hintsLeft = 3;
+    syncShown(); seenN = room.last ? room.last.n : 0;
+    applyMe();
     input.value = "";
     show("game");
-    if (resume) { racing = true; setStatus("Welcome back. Next word starts with '" + (required || "any letter") + "'.", "good"); updateUI(); render(); return; }
+    var resume = room.phase === "finished" || !!room.last; // refreshed mid-race
+    if (resume) { racing = true; turnStatus(); updateUI(); render(); return; }
+    racing = false;
     countdown(3);
   }
 
@@ -1286,18 +1303,12 @@ const image = 'https://typpy.online/og/default.png';
     updateUI(); render();
     if (n === 0) {
       racing = true;
-      var ex = HINT_WORDS.filter(function (w) { return w.length === roundMin; });
-      setStatus("Go! Type " + ex[Math.floor(Math.random() * ex.length)] + " and press Enter. Its last letter starts your next word.", "good");
-      updateUI(); input.focus();
+      turnStatus(); updateUI();
+      if (canType()) input.focus();
       return;
     }
     setStatus("Get ready… " + n, "warn");
     setTimeout(function () { countdown(n - 1); }, 1000);
-  }
-
-  function sendProgress() {
-    if (!room || room.phase === "lobby") return;
-    push("progress", { idx: snakeIndex(cursorPos[0], cursorPos[1]), required: required, words: words.length });
   }
 
   // --- lobby ---
@@ -1338,18 +1349,20 @@ const image = 'https://typpy.online/og/default.png';
     });
   }
 
+  setInterval(function () { if (room && room.phase === "playing") renderRacers(); }, 1000); // the turn countdown
+
   // --- racers strip + results ---
   function renderRacers() {
     racersEl.textContent = "";
     room.players.forEach(function (p) {
-      var row = el("div", "racer"), d = el("span", "dotp"), bar = el("span", "bar"), fill = document.createElement("i");
+      var row = el("div", "racer" + (room.turn === p.pid ? " turn" : "")), d = el("span", "dotp"), bar = el("span", "bar"), fill = document.createElement("i");
       d.style.background = fill.style.background = COLORS[(p.pid - 1) % 4];
       fill.style.width = Math.round(p.idx / (N * N - 1) * 100) + "%";
       bar.appendChild(fill);
       row.appendChild(d);
       row.appendChild(el("span", "nm", p.name + (p.pid === myPid ? " (you)" : "")));
       row.appendChild(bar);
-      row.appendChild(el("span", "st", p.rank ? "#" + p.rank : p.left ? "left" : !p.connected ? "away" : Math.round(p.idx / (N * N - 1) * 100) + "%"));
+      row.appendChild(el("span", "st", p.rank ? "#" + p.rank : p.left ? "left" : !p.connected ? "away" : room.turn === p.pid ? "▶ " + Math.max(0, Math.ceil((turnEnd - performance.now()) / 1000)) + "s" : Math.round(p.idx / (N * N - 1) * 100) + "%"));
       racersEl.appendChild(row);
     });
   }
@@ -1459,7 +1472,7 @@ const image = 'https://typpy.online/og/default.png';
   });
 
   // ===== INIT =====
-  (function idle() { if (!won && !placing) render(); requestAnimationFrame(idle); })(); // drives the first-cell pulse
+  (function idle() { if (!gameEl.hidden) render(); requestAnimationFrame(idle); })(); // drives the turn pulse
   initPage();
   fit();
 })();
