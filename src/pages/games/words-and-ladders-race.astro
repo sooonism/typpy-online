@@ -1,0 +1,1468 @@
+---
+const title = 'Words and Ladders: Race Your Friends (beta) — Typpy';
+const description = 'Race friends up the same snakes-and-ladders word board. Make a room, send the link on WhatsApp, and type your way to the crown. Free, no signup.';
+const url = 'https://typpy.online/games/words-and-ladders-race/';
+const image = 'https://typpy.online/og/default.png';
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-visual" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="robots" content="noindex,nofollow" /> <!-- beta: unlisted until it settles -->
+<link rel="canonical" href={url} />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Typpy" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={url} />
+<meta property="og:image" content={image} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={image} />
+
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh;padding:56px 16px 24px;background:#efe7da;
+    background:radial-gradient(circle at top,#faf6ef,#efe7da 60%,#e6dbcb);
+    color:#4a3f31;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    display:flex;flex-direction:column;align-items:center;gap:12px;
+  }
+  .back-link{
+    position:fixed;top:14px;left:14px;z-index:10;
+    font:500 12px system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:#8a7a66;text-decoration:none;letter-spacing:.04em;
+    padding:6px 10px;border-radius:999px;opacity:.6;transition:opacity .2s;
+  }
+  .back-link:hover{opacity:1}
+  html.framed .back-link{display:none}
+  h1{margin:0;font-size:clamp(22px,4vw,32px);font-weight:700;color:#4a3f31}
+  .sub{margin:0;color:#8a7a66;max-width:840px;text-align:center;font-size:14px;line-height:1.55}
+  .sub strong{color:#4a3f31}
+  .game{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;align-items:flex-start;width:100%;max-width:1080px}
+  canvas{
+    width:min(92vw,592px);height:auto;display:block;background:#faf6ef;
+    border:1px solid #e0d5c3;border-radius:16px;box-shadow:0 12px 40px rgba(110,90,60,.15);
+  }
+  .panel{
+    width:min(92vw,360px);background:#faf6ef;border:1px solid #e0d5c3;
+    border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;
+  }
+  .status{padding:10px 12px;border-radius:10px;background:#f3ecdf;border:1px solid #e0d5c3;color:#6d5f4e;line-height:1.45;font-size:14px;min-height:60px}
+  .status.good{color:#3f5f3a;border-color:#b7c9a8;background:#e8efdc}
+  .status.bad{color:#8a2f1f;border-color:#e0b4a6;background:#f6e2da}
+  .status.warn{color:#7a5a1c;border-color:#e3cf9f;background:#f6edd3}
+  .status.win{color:#3f5f3a;border-color:#9cb88a;background:#e8efdc;font-weight:600}
+  .req-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .req-box{padding:10px 12px;background:#f3ecdf;border:1px solid #e0d5c3;border-radius:10px;display:flex;flex-direction:column;gap:2px}
+  .req-box .label{color:#8a7a66;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+  .req-box .letter{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:26px;color:rgb(206,106,58);line-height:1}
+  .req-box .letter.min{color:#a8761c}
+  .row{display:flex;gap:8px}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+  input.shake{animation:shake .35s;border-color:#c0583a}
+  input{flex:1;min-width:0;padding:11px 12px;border-radius:10px;border:1px solid #d6c9b4;background:#fff;color:#4a3f31;font-size:16px;outline:none}
+  input:focus{border-color:rgb(206,106,58);box-shadow:0 0 0 3px rgba(206,106,58,.18)}
+  input:disabled{opacity:.5}
+  button{padding:11px 14px;border-radius:10px;border:1px solid rgb(206,106,58);background:rgb(206,106,58);color:#fff;font-weight:700;cursor:pointer;font-size:14px}
+  button:hover{background:rgb(184,90,45)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  button.secondary{background:#f3ecdf;border-color:#d6c9b4;color:#6d5f4e}
+  button.secondary:hover{background:#ebe1d0}
+  .icon-btn{padding:11px 10px;min-width:44px}
+  .progress{width:100%;height:8px;background:#e6dbcb;border-radius:99px;overflow:hidden}
+  .progress>div{height:100%;background:linear-gradient(90deg,#8fa86f,rgb(206,106,58));width:0%;transition:width .3s}
+  .progress-wrap{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#8a7a66}
+  .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:#8a7a66}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:99px;margin-right:5px;vertical-align:middle}
+  .debug{font-size:12px;color:#8a7a66;border-top:1px solid #e0d5c3;padding-top:8px;line-height:1.6;font-family:ui-monospace,Menlo,monospace}
+  .debug b{color:#4a3f31;font-weight:600}
+  .board-wrap{display:contents}
+  #rulesBtn,#miniBtn{display:none}
+  dialog{border:1px solid #e0d5c3;border-radius:16px;background:#faf6ef;color:#4a3f31;padding:20px;max-width:min(92vw,420px)}
+  dialog::backdrop{background:rgba(74,63,49,.45)}
+  dialog p{margin:0 0 14px;font-size:14px;line-height:1.55;color:#6d5f4e;text-align:left}
+  dialog strong{color:#4a3f31}
+
+  [hidden]{display:none !important}
+  .beta{position:fixed;top:14px;right:14px;z-index:10;font:700 10px system-ui,-apple-system,sans-serif;letter-spacing:.12em;padding:3px 8px;border-radius:999px;background:#f6edd3;color:#7a5a1c;border:1px solid #e3cf9f}
+  .card{width:min(92vw,420px);background:#faf6ef;border:1px solid #e0d5c3;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+  .card h2{margin:0;font-size:20px;color:#4a3f31}
+  .card p{margin:0}
+  .note{font-size:13px;line-height:1.5;color:#8a7a66}
+  .note a{color:rgb(206,106,58);font-weight:600}
+  a.btn{display:block;text-align:center;text-decoration:none;padding:11px 14px;border-radius:10px;border:1px solid #1f9d55;background:#25a35a;color:#fff;font-weight:700;font-size:14px}
+  a.btn:hover{background:#1f8d4e}
+  .code{font:800 26px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.18em;color:rgb(206,106,58)}
+  .plist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .plist li,.standings li{display:flex;align-items:center;gap:8px;padding:7px 10px;background:#f3ecdf;border:1px solid #e0d5c3;border-radius:10px;font-size:14px}
+  .plist .dotp,.racer .dotp{width:10px;height:10px;border-radius:99px;flex:none}
+  .plist .away{opacity:.5}
+  .standings{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:6px}
+  .standings li.me{border-color:rgb(206,106,58)}
+  .racers{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#6d5f4e}
+  .racer{display:grid;grid-template-columns:12px 112px 1fr 44px;gap:8px;align-items:center}
+  .racer .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .racer .bar{height:6px;background:#e6dbcb;border-radius:99px;overflow:hidden}
+  .racer .bar i{display:block;height:100%;transition:width .3s}
+  .racer .st{text-align:right;color:#8a7a66}
+  dialog .row{margin-top:6px}
+  dialog h2{margin:0 0 10px;font-size:20px}
+
+  /* Mobile: board plus a one-line status and one input row. The layout is pinned to the
+     visual viewport (see fit() below) so the soft keyboard never covers the input. */
+  @media (max-width:700px){
+    html,body{overflow:hidden}
+    body{position:fixed;left:0;right:0;top:0;height:var(--vh,100dvh);min-height:0;padding:34px 8px 8px;gap:6px}
+    h1,.sub,.progress-wrap,.legend,.debug{display:none}
+    .req-grid{gap:6px}
+    .req-box{flex-direction:row;align-items:center;justify-content:space-between;padding:4px 10px}
+    .req-box .letter{font-size:20px}
+    .back-link{top:6px;left:8px;opacity:.8}
+    #rulesBtn{display:block;position:fixed;top:4px;right:8px;z-index:10;padding:4px 12px;border-radius:999px;font-size:14px}
+    .game{flex:1;min-height:0;flex-direction:column;flex-wrap:nowrap;gap:6px;width:100%;max-width:none;justify-content:flex-start}
+    .board-wrap{display:block;position:relative;flex:1;min-height:0;width:100%}
+    canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:none;box-shadow:none}
+    .panel{width:100%;padding:8px;gap:6px;border-radius:12px}
+    .status{padding:6px 10px;min-height:0;font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+    .row button{padding:10px 12px}
+    .panel{position:relative}
+    #miniBtn{display:flex;align-items:center;justify-content:center;position:absolute;top:-13px;right:12px;z-index:2;width:30px;height:26px;padding:0;border-radius:999px;font-size:13px;line-height:1;background:#faf6ef;border:1px solid #d6c9b4;color:#8a7a66}
+    #miniBtn:hover{background:#f3ecdf}
+    .panel.mini .status,.panel.mini .tools{display:none}
+    .row .secondary{flex:1}
+    .row .icon-btn{flex:0 0 auto}
+    .beta{top:8px;right:52px}
+    .card{padding:14px;gap:8px}
+    .racers{flex-direction:row;flex-wrap:wrap;gap:2px 10px;font-size:11px}
+    .racer{display:flex;gap:4px}
+    .racer .bar{display:none}
+  }
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-FKXKL01WVD"></script>
+<script is:inline>window.typpyNoAutoShare = 1; /* the results dialog has its own share box */</script>
+<script is:inline src="/share-prompt.js" defer></script>
+<script is:inline>
+  // owner opt-out: visit any page with ?notrack=1 once per browser (?notrack=0 undoes it)
+  try { var q = location.search; if (/[?&]notrack=1/.test(q)) localStorage.setItem('typpy.notrack', '1'); if (/[?&]notrack=0/.test(q)) localStorage.removeItem('typpy.notrack'); if (localStorage.getItem('typpy.notrack')) window['ga-disable-G-FKXKL01WVD'] = true; } catch (e) {}
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-FKXKL01WVD');
+  if (window.self !== window.top) document.documentElement.classList.add('framed');
+</script>
+</head>
+<body>
+  <a class="back-link" href="/games/">← Games</a>
+  <span class="beta" title="Beta: things may change or reset">BETA</span>
+  <button type="button" id="rulesBtn" class="secondary" aria-label="How to play">?</button>
+  <dialog id="rules"><p id="rulesText"></p><p><a href="/words-and-ladders/" style="color:rgb(206,106,58);font-weight:600">Read the full guide</a></p><button type="button" id="rulesClose">Got it</button></dialog>
+  <h1>Words and Ladders: Race</h1>
+  <p class="sub">
+    Everyone climbs the <strong>same board</strong>. Start at the lower-left cell. Each turn a random
+    <strong>minimum word length</strong> (2&ndash;6) is rolled, and it is the same roll for every player. Letters fill
+    along the snake path; when a word ends only the <strong>last letter</strong> stays, and your next word must begin with it.<br><br>
+    There are <strong>4 ladders</strong>, identical for everyone and fixed for the whole race. Only the last letter
+    triggers a ladder, and one can send you up or down. Reach the crown first. The race ends when everyone but the
+    last player has finished. You get 3 hints.
+  </p>
+
+  <section id="entry" class="card">
+    <h2>Race your friends</h2>
+    <p class="note">Make a room, send the link, and you all climb the same board. No sign-up. Up to 4 players.</p>
+    <button type="button" id="createBtn">Create a room</button>
+    <div class="row">
+      <input id="codeInput" placeholder="Have a code?" maxlength="80" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code" />
+      <button type="button" id="joinBtn" class="secondary">Join</button>
+    </div>
+    <p id="entryMsg" class="note" role="status"></p>
+    <p class="note"><a href="/games/words-and-ladders/">Play solo instead</a></p>
+  </section>
+
+  <section id="lobby" class="card" hidden>
+    <h2>Waiting for friends</h2>
+    <div>Room <span id="roomCode" class="code"></span></div>
+    <ul id="lobbyPlayers" class="plist"></ul>
+    <div class="row">
+      <input id="nameInput" maxlength="20" autocomplete="off" spellcheck="false" aria-label="Your name" />
+      <button type="button" id="nameBtn" class="secondary">Rename</button>
+    </div>
+    <a id="waBtn" class="btn" target="_blank" rel="noopener">Invite on WhatsApp</a>
+    <button type="button" id="copyBtn" class="secondary">Copy invite link</button>
+    <button type="button" id="startBtn">Start race</button>
+    <p id="lobbyNote" class="note" role="status"></p>
+    <button type="button" id="lobbyLeave" class="secondary">Leave room</button>
+  </section>
+
+  <div class="game" id="game" hidden>
+    <div class="board-wrap" id="boardWrap"><canvas id="board"></canvas></div>
+    <div class="panel" id="panel">
+      <button type="button" id="miniBtn" aria-label="Minimise controls">▾</button>
+      <div id="status" class="status">Loading...</div>
+      <div class="req-grid">
+        <div class="req-box">
+          <span class="label">Start with</span>
+          <span id="nextLetter" class="letter">-</span>
+        </div>
+        <div class="req-box">
+          <span class="label">Min letters</span>
+          <span id="minLetter" class="letter min">-</span>
+        </div>
+      </div>
+      <div id="racers" class="racers" aria-label="Race standings"></div>
+      <div class="row">
+        <input id="wordInput" placeholder="Type a word..." autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" />
+        <button type="button" id="submitBtn">Place</button>
+      </div>
+      <div class="row tools">
+        <button type="button" id="hintBtn" class="secondary">Hint (3)</button>
+        <button type="button" id="soundBtn" class="secondary icon-btn" title="Toggle sound">🔊</button>
+        <button type="button" id="leaveBtn" class="secondary">Leave</button>
+      </div>
+      <div class="progress-wrap">
+        <div style="display:flex;justify-content:space-between">
+          <span>Progress</span>
+          <span id="progressText">0 / 0</span>
+        </div>
+        <div class="progress"><div id="progressBar"></div></div>
+      </div>
+      <div class="legend">
+        <span><span class="dot" style="background:#6f9a5a"></span>Start</span>
+        <span><span class="dot" style="background:#c9942b"></span>Crown</span>
+        <span><span class="dot" style="background:#4f8f92"></span>Ladders: <b id="linkCount">-</b></span>
+      </div>
+    </div>
+  </div>
+
+<dialog id="results">
+  <h2 id="resTitle"></h2>
+  <ol id="resList" class="standings"></ol>
+  <p id="resNote" class="note"></p>
+  <div id="shareBox"></div>
+  <div class="row">
+    <button type="button" id="resPrimary">Rematch</button>
+    <button type="button" id="resClose" class="secondary">See board</button>
+    <button type="button" id="resLeave" class="secondary">Leave</button>
+  </div>
+</dialog>
+
+<script is:inline>
+(function () {
+  "use strict";
+
+  // ===== CONFIG =====
+  var N = 10;
+  var CELL = 52;
+  var PAD = 36;
+  var SIZE = PAD * 2 + CELL * N;
+
+  var START = [0, 0];
+  var GOAL  = [9, 0];
+
+  var LINK_COUNT = 4;
+  var visited = {};          // cells the player has occupied: new ladder ends avoid them
+  var ladderFrozen = false;  // set once the player reaches cell 90
+  var dynamicLadders = false; // rooms use fixed ladders so every player sees the same board
+
+  var POP_MS = 240;   // per-letter pop duration
+
+  var LINK_PAIRS = [];
+  var LINK_MAP = {};
+
+  var HINT_WORDS = [
+    "AT","IN","ON","GO","DO","UP","BY","MY","SO","TO","WE","HE","ME","BE","NO",
+    "AM","AN","AS","IS","IT","OF","OR","OX","AX","EX","OH","HI","HA",
+    "CAT","DOG","RUN","BIG","RED","SUN","MAP","JAM","KEY","FLY",
+    "BAT","CUP","HAT","TOP","EYE","BOX","CUB","GUM","ICE","JOB",
+    "GOOD","DUCK","BIRD","FISH","WALK","JUMP","KITE","PLAY","FROG","MOON",
+    "BARN","TREE","CAKE","FIRE","GATE","LAKE","MASK","NEST","OVEN","ROPE",
+    "APPLE","GRAPE","HOUSE","MOUSE","SNAKE","PLANT","STONE","BRAVE","LEMON","PEACH",
+    "BREAD","CRANE","DREAM","EAGLE","FLUTE","GIANT","HONEY","IGLOO","JELLY","KNIFE",
+    "ORANGE","BANANA","ROCKET","GUITAR","SILVER","PURPLE","YELLOW","FLOWER","GARDEN","MONKEY",
+    "BRIDGE","CASTLE","DRAGON","ENGINE","FALCON","GOBLIN","HAMMER","INSECT","JUNGLE","KITTEN"
+  ];
+
+  // ===== DICTIONARY =====
+  // Base words only (public/words-and-ladders.txt, see scripts/build-ladder-words.py);
+  // plurals, -ed, -ing, -er, -est and -ly are matched by stripping the suffix.
+  var DICT = null, dictFailed = false;
+  fetch("/words-and-ladders.txt").then(function (r) { return r.text(); }).then(function (t) {
+    DICT = {};
+    t.split("\n").forEach(function (w) { if (w) DICT[w] = 1; });
+  }).catch(function () { dictFailed = true; }); // ponytail: if the list fails to load the check is skipped, not blocking play
+
+  // Cell 98 needs a 2-letter word; none start with C or V. For that last hop any two letters count.
+  function lastHop(w) {
+    if (!DICT || w.length !== 2 || N * N - snakeIndex(cursorPos[0], cursorPos[1]) !== 2) return false;
+    var c = w.charAt(0).toLowerCase();
+    return !Object.keys(DICT).some(function (k) { return k.length === 2 && k.charAt(0) === c; });
+  }
+
+  function isWord(w) {
+    if (!DICT) return true;
+    w = w.toLowerCase();
+    if (DICT[w]) return true;
+    var n = w.length, c = [];
+    function sfx(suf, add) { if (n > suf.length + 2 && w.slice(-suf.length) === suf) c.push(w.slice(0, n - suf.length) + add); }
+    function dbl(suf) { // running -> run, bigger -> big
+      var b = w.slice(0, n - suf.length);
+      if (w.slice(-suf.length) === suf && b.length > 2 && b.slice(-1) === b.slice(-2, -1)) c.push(b.slice(0, -1));
+    }
+    sfx("s", ""); sfx("es", ""); sfx("ies", "y");
+    sfx("ed", ""); sfx("ed", "e"); sfx("ied", "y"); dbl("ed");
+    sfx("ing", ""); sfx("ing", "e"); dbl("ing");
+    sfx("er", ""); sfx("er", "e"); sfx("ier", "y"); dbl("er");
+    sfx("est", ""); sfx("est", "e"); sfx("iest", "y"); dbl("est");
+    sfx("ly", ""); sfx("ily", "y");
+    for (var i = 0; i < c.length; i++) if (DICT[c[i]]) return true;
+    return false;
+  }
+
+  // ===== DOM =====
+  var canvas      = document.getElementById("board");
+  var ctx         = canvas.getContext("2d");
+  var statusEl    = document.getElementById("status");
+  var nextEl      = document.getElementById("nextLetter");
+  var minEl       = document.getElementById("minLetter");
+  var input       = document.getElementById("wordInput");
+  var submitBtn   = document.getElementById("submitBtn");
+  var hintBtn     = document.getElementById("hintBtn");
+  var soundBtn    = document.getElementById("soundBtn");
+  var progressBar = document.getElementById("progressBar");
+  var progressTxt = document.getElementById("progressText");
+  var linkCountEl = document.getElementById("linkCount");
+
+  canvas.width = SIZE;
+  canvas.height = SIZE;
+
+  // ===== STATE =====
+  var letters = {};
+  var animLetters = {};      // key -> appear timestamp (for pop anim)
+  var cursorPos = [START[0], START[1]];
+  var required = null;
+  var won = false;
+  var words = [];
+  var placing = false;
+  var roundMin = 2;
+  var soundOn = true;
+
+  // Animation cancellation
+  var animToken = 0;
+  var animTimeouts = [];
+  var animLoopRunning = false;
+
+  // GA4: round_start on the first word of a game, round_complete on reaching the crown
+  var GAME = "words-and-ladders-race", roundT0 = 0;
+  function track(name, params) {
+    try { if (window.gtag) window.gtag("event", name, Object.assign({ game: GAME, language: "en" }, params)); } catch (e) {}
+    if (name === "round_complete") window.dispatchEvent(new Event("typpy:round_complete"));
+  }
+
+  // ===== AUDIO =====
+  var audioCtx = null;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      try {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      } catch (e) { audioCtx = null; }
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(function () {});
+    }
+    return audioCtx;
+  }
+
+  function playTick(freq, volume) {
+    if (!soundOn) return;
+    var ac = ensureAudio();
+    if (!ac) return;
+    var osc = ac.createOscillator();
+    var gain = ac.createGain();
+    osc.type = "sine";
+    osc.frequency.value = freq;
+    var t = ac.currentTime;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(volume || 0.07, t + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.085);
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    osc.start(t);
+    osc.stop(t + 0.1);
+  }
+
+  function playJump() {
+    if (!soundOn) return;
+    var ac = ensureAudio();
+    if (!ac) return;
+    var osc = ac.createOscillator();
+    var gain = ac.createGain();
+    osc.type = "triangle";
+    var t = ac.currentTime;
+    osc.frequency.setValueAtTime(380, t);
+    osc.frequency.exponentialRampToValueAtTime(1300, t + 0.16);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.09, t + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    osc.start(t);
+    osc.stop(t + 0.22);
+  }
+
+  function playWin() {
+    if (!soundOn) return;
+    var ac = ensureAudio();
+    if (!ac) return;
+    var notes = [523.25, 659.25, 783.99, 1046.5];
+    for (var i = 0; i < notes.length; i++) {
+      (function (note, idx) {
+        var osc = ac.createOscillator();
+        var gain = ac.createGain();
+        osc.type = "sine";
+        osc.frequency.value = note;
+        var t = ac.currentTime + idx * 0.11;
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.075, t + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(t);
+        osc.stop(t + 0.3);
+      })(notes[i], i);
+    }
+  }
+
+  // ===== HELPERS =====
+  function keyOf(r, c) { return r + "," + c; }
+
+  function cellXY(r, c) {
+    return { x: PAD + c * CELL, y: PAD + (N - 1 - r) * CELL };
+  }
+  function cellCenter(r, c) {
+    var xy = cellXY(r, c);
+    return { x: xy.x + CELL / 2, y: xy.y + CELL / 2 };
+  }
+
+  function snakeNext(r, c) {
+    if (r % 2 === 0) {
+      if (c < N - 1) return [r, c + 1];
+      if (r < N - 1) return [r + 1, N - 1];
+    } else {
+      if (c > 0) return [r, c - 1];
+      if (r < N - 1) return [r + 1, 0];
+    }
+    return null;
+  }
+
+  function snakeIndex(r, c) {
+    return (r % 2 === 0) ? r * N + c : r * N + (N - 1 - c);
+  }
+
+  function clearAnimTimeouts() {
+    for (var i = 0; i < animTimeouts.length; i++) clearTimeout(animTimeouts[i]);
+    animTimeouts = [];
+  }
+  function scheduleAnim(fn, delay) {
+    var id = setTimeout(fn, delay);
+    animTimeouts.push(id);
+    return id;
+  }
+
+  // ===== LINK GENERATION =====
+  function idxPos(i) { var r = Math.floor(i / N), k = i % N; return [r, r % 2 === 0 ? k : N - 1 - k]; }
+  function endIdx(p) { return Math.max(snakeIndex(p[0][0], p[0][1]), snakeIndex(p[1][0], p[1][1])); }
+  function rowPoints(r) {
+    return LINK_PAIRS.reduce(function (n, p) { return n + (p[0][0] === r) + (p[1][0] === r); }, 0);
+  }
+  function dropPair(p) {
+    LINK_PAIRS.splice(LINK_PAIRS.indexOf(p), 1);
+    delete LINK_MAP[keyOf(p[0][0], p[0][1])];
+    delete LINK_MAP[keyOf(p[1][0], p[1][1])];
+  }
+  function addPair(A, B) {
+    LINK_PAIRS.push([A, B]);
+    LINK_MAP[keyOf(A[0], A[1])] = B;
+    LINK_MAP[keyOf(B[0], B[1])] = A;
+  }
+
+  // Adds one ladder: one end from cells [aLo,aHi], the other from [bLo,bHi], at least a row apart.
+  // Ends never sit on the start, the crown, a cell the player has occupied, another ladder end,
+  // and a row holds at most 2 ladder ends. softA: if no free cell is left for the A end (the drop-back
+  // end behind the player, which is all used up late in the game), it may reuse an occupied one. Returns false if no legal ladder was found.
+  function addLink(aLo, aHi, bLo, bHi, softA) {
+    if (aHi < aLo || bHi < bLo) return false;
+    var s0 = keyOf(START[0], START[1]), g0 = keyOf(GOAL[0], GOAL[1]);
+    for (var attempts = 0; attempts < 2000; attempts++) {
+      var a = aLo + Math.floor(Math.random() * (aHi - aLo + 1));
+      var b = bLo + Math.floor(Math.random() * (bHi - bLo + 1));
+      if (Math.abs(a - b) < N) continue;
+      var A = idxPos(a), B = idxPos(b), k1 = keyOf(A[0], A[1]), k2 = keyOf(B[0], B[1]);
+      if ((visited[k1] && !(softA && attempts > 1000)) || visited[k2] || LINK_MAP[k1] || LINK_MAP[k2]) continue;
+      if (k1 === s0 || k1 === g0 || k2 === s0 || k2 === g0) continue;
+      if (rowPoints(A[0]) >= 2 || rowPoints(B[0]) >= 2) continue;
+      addPair(A, B);
+      return true;
+    }
+    return false;
+  }
+  function regenerateLinks() {
+    LINK_PAIRS = [];
+    LINK_MAP = {};
+    visited = {};
+    ladderFrozen = false;
+    while (LINK_PAIRS.length < LINK_COUNT && addLink(1, N * N - 2, 1, N * N - 2)) {}
+  }
+
+  // Dynamic mode, one ladder at a time (idx = cell number 0-99 along the snake):
+  //  - below 50: the ladder just ridden is replaced by one entirely ahead of the player
+  //  - 50 to 89: each ladder whose top the player has passed is replaced (bottom below 50, top above 80)
+  //  - 90+: make sure 2 ladder ends sit on the top row, then freeze all shuffling
+  // Returns true if any ladder changed.
+  function reshuffleLadders(rodePair) {
+    if (!dynamicLadders || ladderFrozen) return false;
+    var idx = snakeIndex(cursorPos[0], cursorPos[1]), changed = false;
+    if (idx >= 90) {
+      ladderFrozen = true;
+      while (rowPoints(N - 1) < 2) {
+        var swap = LINK_PAIRS.filter(function (p) { return p[0][0] !== N - 1 && p[1][0] !== N - 1; })
+          .sort(function (x, y) { return endIdx(x) - endIdx(y); })[0]; // the one furthest behind goes first
+        if (!swap) break;
+        dropPair(swap);
+        if (!addLink(1, 80, idx + 1, N * N - 2, true)) { addPair(swap[0], swap[1]); break; }
+        changed = true;
+      }
+      return changed;
+    }
+    if (idx < 50) {
+      if (!rodePair) return false;
+      var added = addLink(idx + 1, N * N - 2, idx + 1, N * N - 2);
+      if (added) dropPair(rodePair);
+      return added;
+    }
+    LINK_PAIRS.filter(function (p) { return endIdx(p) < idx; }).forEach(function (p) {
+      if (addLink(1, 49, Math.max(81, idx + 1), N * N - 2, true)) { dropPair(p); changed = true; }
+    });
+    return changed;
+  }
+
+  // ===== WEIGHTED MIN ROLL =====
+  function rollMinLength() {
+    var r = Math.random() * 100;
+    if (r < 5)  return 2;
+    if (r < 15) return 3;
+    if (r < 30) return 4;
+    if (r < 55) return 5;
+    return 6;
+  }
+
+  // ===== STATUS / UI =====
+  function setStatus(msg, kind) {
+    statusEl.textContent = msg;
+    statusEl.className = "status" + (kind ? " " + kind : "");
+  }
+
+  function updateUI() {
+    nextEl.textContent = won ? "-" : (required || "ANY");
+
+    var idx = snakeIndex(cursorPos[0], cursorPos[1]);
+    var remaining = N * N - idx;
+    var effMin = Math.min(roundMin, remaining);
+
+    if (won) {
+      minEl.textContent = "-";
+      minEl.style.fontSize = "26px";
+    } else if (effMin < roundMin) {
+      minEl.textContent = effMin + " of " + roundMin;
+      minEl.style.fontSize = "20px";
+    } else {
+      minEl.textContent = effMin;
+      minEl.style.fontSize = "26px";
+    }
+
+    var pct = won ? 100 : ((N * N - remaining) / (N * N - 1)) * 100;
+    progressBar.style.width = pct + "%";
+    progressTxt.textContent = (N * N - remaining) + " / " + (N * N - 1) + " cells";
+
+    linkCountEl.textContent = LINK_PAIRS.length;
+
+    hintBtn.disabled = won || placing || !racing || hintsLeft <= 0;
+    hintBtn.textContent = "Hint (" + hintsLeft + ")";
+    submitBtn.disabled = won || placing || !racing;
+    input.disabled = won || !racing;
+    input.readOnly = placing;
+
+    soundBtn.textContent = soundOn ? "🔊" : "🔇";
+  }
+
+  // ===== ANIMATION LOOP =====
+  function startAnimLoop() {
+    if (animLoopRunning) return;
+    animLoopRunning = true;
+    requestAnimationFrame(animFrame);
+  }
+
+  function animFrame() {
+    render();
+    var now = performance.now();
+    var any = false;
+    for (var k in animLetters) {
+      if (now - animLetters[k] < POP_MS + 60) { any = true; break; }
+    }
+    if (any || placing) {
+      requestAnimationFrame(animFrame);
+    } else {
+      animLoopRunning = false;
+    }
+  }
+
+  // ===== PLACE WORD =====
+  function placeWord(raw) {
+    if (placing || !racing) return;
+    if (won) { setStatus("You have finished. Waiting for the others.", "warn"); return; }
+
+    if (!DICT && !dictFailed) { setStatus("The dictionary is still loading, try again in a moment.", "warn"); return; }
+    ensureAudio();
+
+    var word = String(raw || "").trim().toUpperCase();
+    if (!word) { setStatus("Type a word first.", "bad"); return; }
+    if (!/^[A-Z]+$/.test(word)) { setStatus("Only letters A-Z are allowed.", "bad"); return; }
+    if (!isWord(word) && !lastHop(word)) { setStatus("'" + word + "' isn't in the dictionary. Try another word.", "bad");
+      input.classList.remove("shake"); void input.offsetWidth; input.classList.add("shake"); // restart the animation
+      input.focus(); input.select();
+      return;
+    }
+    if (required && word.charAt(0) !== required) {
+      setStatus("Next word must start with '" + required + "'. You typed '" + word.charAt(0) + "'.", "bad");
+      return;
+    }
+
+    var idxCursor = snakeIndex(cursorPos[0], cursorPos[1]);
+    var remaining = N * N - idxCursor;
+    var effectiveMin = Math.min(roundMin, remaining);
+
+    if (word.length < effectiveMin) {
+      var suffix = (effectiveMin < roundMin)
+        ? " (rolled " + roundMin + " but only " + effectiveMin + " cells remain)"
+        : "";
+      setStatus("Word must be at least " + effectiveMin + " letters this round" + suffix + ".", "bad");
+      return;
+    }
+    if (word.length > remaining) {
+      setStatus("Word too long — only " + remaining + " cell(s) remain to reach the goal.", "bad");
+      return;
+    }
+
+    // Build placements along the snake
+    var placements = [];
+    var pos = [cursorPos[0], cursorPos[1]];
+    for (var i = 0; i < word.length; i++) {
+      placements.push({ pos: [pos[0], pos[1]], ch: word.charAt(i) });
+      if (i < word.length - 1) pos = snakeNext(pos[0], pos[1]);
+    }
+
+    var lastP = placements[placements.length - 1];
+    var lastOriginalPos = [lastP.pos[0], lastP.pos[1]];
+    var linkTarget = LINK_MAP[keyOf(lastP.pos[0], lastP.pos[1])];
+    var teleported = !!linkTarget;
+
+    var newCursorPos = teleported ? [linkTarget[0], linkTarget[1]] : [lastP.pos[0], lastP.pos[1]];
+    var newRequired = lastP.ch;
+    var placedWord = word;
+    var isWin = (newCursorPos[0] === GOAL[0] && newCursorPos[1] === GOAL[1]);
+
+    if (!words.length) { roundT0 = performance.now(); track("round_start", { room_size: room ? room.players.length : 1 }); }
+
+    // Freeze input
+    placing = true;
+    input.value = "";
+    input.readOnly = true;
+    submitBtn.disabled = true;
+    hintBtn.disabled = true;
+
+    letters = {};
+    animLetters = {};
+
+    // Animation timing: total ~2.5s max, per-letter 50-140ms
+    var perLetter = Math.max(50, Math.min(140, 2800 / placements.length));
+    var myToken = ++animToken;
+    var lastSound = 0;
+
+    function step() {
+      if (animToken !== myToken) return;
+
+      var idx = 0;
+
+      function placeNext() {
+        if (animToken !== myToken) return;
+
+        if (idx >= placements.length) {
+          // All letters placed — hold briefly then finish
+          scheduleAnim(afterAllPlaced, 320);
+          return;
+        }
+
+        var p = placements[idx];
+        var k = keyOf(p.pos[0], p.pos[1]);
+        letters[k] = p.ch;
+        animLetters[k] = performance.now();
+
+        var now = performance.now();
+        if (now - lastSound >= 50) {
+          // Rising pitch per letter, capped so it doesn't get shrill
+          var baseFreq = 620 + Math.min(520, idx * 55);
+          var vol = 0.065 + Math.min(0.04, idx * 0.004);
+          playTick(baseFreq, vol);
+          lastSound = now;
+        }
+
+        startAnimLoop();
+        idx++;
+        scheduleAnim(placeNext, perLetter);
+      }
+
+      placeNext();
+    }
+
+    function afterAllPlaced() {
+      if (animToken !== myToken) return;
+
+      if (teleported) {
+        // Jump sound + move last letter to link target
+        playJump();
+        var lastK = keyOf(lastOriginalPos[0], lastOriginalPos[1]);
+        var targetK = keyOf(newCursorPos[0], newCursorPos[1]);
+        delete letters[lastK];
+        delete animLetters[lastK];
+        letters[targetK] = newRequired;
+        animLetters[targetK] = performance.now();
+        startAnimLoop();
+        scheduleAnim(finalize, 420);
+      } else {
+        finalize();
+      }
+    }
+
+    function finalize() {
+      if (animToken !== myToken) return;
+
+      // Keep only the last letter
+      letters = {};
+      letters[keyOf(newCursorPos[0], newCursorPos[1])] = newRequired;
+      animLetters = {};
+
+      cursorPos = newCursorPos;
+      required = newRequired;
+      words.push(placedWord);
+      roundMin = ROLLS[Math.min(words.length, ROLLS.length - 1)]; // same roll sequence for every player
+      placements.forEach(function (q) { visited[keyOf(q.pos[0], q.pos[1])] = 1; });
+      visited[keyOf(cursorPos[0], cursorPos[1])] = 1;
+      var lk = keyOf(lastOriginalPos[0], lastOriginalPos[1]);
+      var rode = teleported && LINK_PAIRS.filter(function (q) { return keyOf(q[0][0], q[0][1]) === lk || keyOf(q[1][0], q[1][1]) === lk; })[0];
+      var shifted = !isWin && reshuffleLadders(rode);
+
+      if (isWin) {
+        won = true;
+        playWin();
+        track("round_complete", { room_size: room ? room.players.length : 1, words: words.length, duration_s: Math.round((performance.now() - roundT0) / 1000) });
+        setStatus("You reached the crown! '" + placedWord + "' wins the game!", "win");
+      } else {
+        var newIdx = snakeIndex(cursorPos[0], cursorPos[1]);
+        var newRem = N * N - newIdx;
+        var newEff = Math.min(roundMin, newRem);
+        var msg = "Placed '" + placedWord + "'.";
+        if (teleported) {
+          msg += " LADDER! Jumped from row " + (lastOriginalPos[0] + 1) +
+                 ", col " + (lastOriginalPos[1] + 1) +
+                 " to row " + (newCursorPos[0] + 1) +
+                 ", col " + (newCursorPos[1] + 1) + ".";
+        }
+        if (shifted) msg += " The ladders have shifted.";
+        msg += " Next word: min " + newEff + " letters, start with '" + required + "'.";
+        setStatus(msg, "good");
+      }
+
+      placing = false;
+      sendProgress();
+      render();
+      updateUI();
+      if (!won) input.focus(); // the "Start with" box shows the required letter; typing it again is up to the player
+    }
+
+    step();
+  }
+
+  // ===== HINT =====
+  function suggestHint() {
+    if (won || placing || !racing || hintsLeft <= 0) return;
+
+    var idxCursor = snakeIndex(cursorPos[0], cursorPos[1]);
+    var remaining = N * N - idxCursor;
+    var effectiveMin = Math.min(roundMin, remaining);
+
+    var candidates = HINT_WORDS.filter(function (w) {
+      return w.length >= effectiveMin &&
+             w.length <= remaining &&
+             (!required || w.charAt(0) === required);
+    });
+
+    if (candidates.length === 0 && DICT) { // the short common list ran dry: search the real dictionary
+      var lo = effectiveMin, hi = Math.min(remaining, effectiveMin + 2), pool = [];
+      for (var k in DICT) {
+        if (k.length >= lo && k.length <= remaining && (!required || k.charAt(0).toUpperCase() === required)) {
+          if (k.length <= hi || k.length === remaining) pool.push(k.toUpperCase());
+        }
+      }
+      candidates = pool;
+    }
+
+    if (candidates.length === 0) {
+      var hop = remaining === 2 && effectiveMin === 2;
+      setStatus(hop ? "Hint: for the last step any 2 letters starting with '" + required + "' will do."
+                    : "Hint: no word found for '" + (required || "any") + "' here. Try a word of " + effectiveMin + "+ letters.", "warn");
+      input.focus();
+      return;
+    }
+
+    var winCands = candidates.filter(function (w) { return w.length === remaining; });
+    var pick, extra = "";
+    if (winCands.length > 0) {
+      pick = winCands[Math.floor(Math.random() * winCands.length)];
+      extra = " — exactly long enough to hit the crown!";
+    } else {
+      pick = candidates[Math.floor(Math.random() * candidates.length)];
+    }
+
+    input.value = pick;
+    hintsLeft--;
+    updateUI();
+    input.focus();
+    input.select();
+    setStatus("Hint: try '" + pick + "' (" + pick.length + " letters, starts with '" +
+              pick.charAt(0) + "')" + extra, "warn");
+  }
+
+  // ===== ROW / GOAL ICONS =====
+  function drawRightArrow(cx, cy, size, color) {
+    var head = 11;
+    ctx.strokeStyle = color; ctx.fillStyle = color;
+    ctx.lineWidth = 9; ctx.lineCap = "butt";
+    ctx.beginPath(); ctx.moveTo(cx - size, cy); ctx.lineTo(cx + size - head, cy); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx + size, cy);
+    ctx.lineTo(cx + size - head, cy - head);
+    ctx.lineTo(cx + size - head, cy + head);
+    ctx.closePath(); ctx.fill();
+  }
+
+  function drawLeftArrow(cx, cy, size, color) {
+    var head = 11;
+    ctx.strokeStyle = color; ctx.fillStyle = color;
+    ctx.lineWidth = 9; ctx.lineCap = "butt";
+    ctx.beginPath(); ctx.moveTo(cx + size, cy); ctx.lineTo(cx - size + head, cy); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - size, cy);
+    ctx.lineTo(cx - size + head, cy - head);
+    ctx.lineTo(cx - size + head, cy + head);
+    ctx.closePath(); ctx.fill();
+  }
+
+  function drawUpArrow(cx, cy, size, color) {
+    var head = 11;
+    ctx.strokeStyle = color; ctx.fillStyle = color;
+    ctx.lineWidth = 9; ctx.lineCap = "butt";
+    ctx.beginPath(); ctx.moveTo(cx, cy + size); ctx.lineTo(cx, cy - size + head); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - size);
+    ctx.lineTo(cx - head, cy - size + head);
+    ctx.lineTo(cx + head, cy - size + head);
+    ctx.closePath(); ctx.fill();
+  }
+
+  function drawCrown(cx, cy, size, color) {
+    var w = size;
+    var h = size * 1.25;
+    ctx.fillStyle = color;
+    ctx.fillRect(cx - w, cy + h * 0.30, w * 2, h * 0.35);
+    ctx.beginPath();
+    ctx.moveTo(cx - w, cy + h * 0.30);
+    ctx.lineTo(cx - w, cy - h * 0.10);
+    ctx.lineTo(cx - w * 0.5, cy + h * 0.10);
+    ctx.lineTo(cx, cy - h * 0.55);
+    ctx.lineTo(cx + w * 0.5, cy + h * 0.10);
+    ctx.lineTo(cx + w, cy - h * 0.10);
+    ctx.lineTo(cx + w, cy + h * 0.30);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath(); ctx.arc(cx - w, cy - h * 0.10, 1.4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx,     cy - h * 0.55, 1.4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + w, cy - h * 0.10, 1.4, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // ===== RENDER =====
+  function drawLinkArrow(x, y, ang, color) {
+    var head = 7;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - head * Math.cos(ang - Math.PI / 6), y - head * Math.sin(ang - Math.PI / 6));
+    ctx.lineTo(x - head * Math.cos(ang + Math.PI / 6), y - head * Math.sin(ang + Math.PI / 6));
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function render() {
+    ctx.clearRect(0, 0, SIZE, SIZE);
+    ctx.fillStyle = "#faf6ef";
+    ctx.fillRect(0, 0, SIZE, SIZE);
+
+    // Cells
+    for (var r = 0; r < N; r++) {
+      for (var c = 0; c < N; c++) {
+        var xy = cellXY(r, c);
+        var k = keyOf(r, c);
+        var isStart = (r === START[0] && c === START[1]);
+        var isGoal  = (r === GOAL[0]  && c === GOAL[1]);
+        var isLink  = !!LINK_MAP[k];
+        var filled  = !!letters[k];
+
+        if (isStart)      ctx.fillStyle = filled ? "#bcd3a8" : "#dbe7cd";
+        else if (isGoal)  ctx.fillStyle = filled ? "#f0d28a" : "#f6e6bb";
+        else if (isLink)  ctx.fillStyle = filled ? "#a9d0d1" : "#d3e6e6";
+        else              ctx.fillStyle = filled ? "#f1e3cd" : "#f3ecdf";
+
+        ctx.fillRect(xy.x + 2, xy.y + 2, CELL - 4, CELL - 4);
+        ctx.strokeStyle = "#d6c9b4";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(xy.x + 2.5, xy.y + 2.5, CELL - 5, CELL - 5);
+      }
+    }
+
+    // Minimum-length guide: orange outline on the cells the next word must cover
+    if (!won && !placing) {
+      var mp = [cursorPos[0], cursorPos[1]];
+      var mEff = Math.min(roundMin, N * N - snakeIndex(mp[0], mp[1]));
+      var pulse = 0.5 + 0.5 * Math.sin(performance.now() / 260);
+      for (var mi = 0; mi < mEff && mp; mi++) {
+        ctx.strokeStyle = mi === 0 ? "rgba(206,106,58," + (0.45 + 0.55 * pulse) + ")" : "rgb(206,106,58)";
+        ctx.lineWidth = mi === 0 ? 2.5 + 2 * pulse : 2.5;
+        var mxy = cellXY(mp[0], mp[1]);
+        ctx.strokeRect(mxy.x + 2.5, mxy.y + 2.5, CELL - 5, CELL - 5);
+        mp = snakeNext(mp[0], mp[1]);
+      }
+    }
+
+    // Row direction + up/crown indicators
+    var IND_COLOR = "#e6dccb"; // faint, blends into the cell
+    for (var ri = 0; ri < N; ri++) {
+      var isEvenRow = (ri % 2 === 0);
+      var firstCol = isEvenRow ? 0 : (N - 1);
+      var lastCol  = isEvenRow ? (N - 1) : 0;
+
+      var fxy = cellXY(ri, firstCol);
+      var fcx = fxy.x + CELL / 2;
+      var fcy = fxy.y + CELL / 2;
+      if (isEvenRow) drawRightArrow(fcx, fcy, 15, IND_COLOR);
+      else           drawLeftArrow(fcx, fcy, 15, IND_COLOR);
+
+      var lxy = cellXY(ri, lastCol);
+      var lcx = lxy.x + CELL / 2;
+      var lcy = lxy.y + 11;
+      if (ri === N - 1) drawCrown(lcx, lcy + 1, 7, "#c9942b");
+      else              drawUpArrow(lcx, lxy.y + CELL / 2, 15, IND_COLOR);
+    }
+
+    // Links
+    var LINK_COLOR = "rgba(79, 143, 146, 0.8)";
+    for (var li = 0; li < LINK_PAIRS.length; li++) {
+      var A = LINK_PAIRS[li][0], B = LINK_PAIRS[li][1];
+      var aC = cellCenter(A[0], A[1]);
+      var bC = cellCenter(B[0], B[1]);
+      var ang = Math.atan2(bC.y - aC.y, bC.x - aC.x);
+      var gap = 18;
+      var ax = aC.x + Math.cos(ang) * gap;
+      var ay = aC.y + Math.sin(ang) * gap;
+      var bx = bC.x - Math.cos(ang) * gap;
+      var by = bC.y - Math.sin(ang) * gap;
+
+      ctx.strokeStyle = LINK_COLOR;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+      ctx.setLineDash([]);
+      drawLinkArrow(ax, ay, ang + Math.PI, LINK_COLOR);
+      drawLinkArrow(bx, by, ang, LINK_COLOR);
+    }
+
+    // START label
+    var sPos = cellXY(START[0], START[1]);
+    ctx.fillStyle = "#5b8a45";
+    ctx.font = "bold 9px system-ui, sans-serif";
+    ctx.textAlign = "left"; ctx.textBaseline = "top";
+    ctx.fillText("START", sPos.x + 5, sPos.y + 5);
+
+    // Letters (with pop animation)
+    ctx.fillStyle = "#4a3f31";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    var now = performance.now();
+    var letterKeys = Object.keys(letters);
+    for (var lk = 0; lk < letterKeys.length; lk++) {
+      var kk = letterKeys[lk];
+      var parts = kk.split(",");
+      var rr = parseInt(parts[0], 10), cc = parseInt(parts[1], 10);
+      var cp = cellCenter(rr, cc);
+
+      var scale = 1;
+      var appearAt = animLetters[kk];
+      if (appearAt) {
+        var t = (now - appearAt) / POP_MS;
+        if (t >= 0 && t < 1) {
+          scale = 1 + 0.4 * Math.sin(t * Math.PI) * (1 - t * 0.3);
+        }
+      }
+
+      ctx.save();
+      ctx.translate(cp.x, cp.y);
+      ctx.scale(scale, scale);
+      ctx.font = "bold 22px ui-monospace, Menlo, Consolas, monospace";
+      ctx.fillText(letters[kk], 0, 1);
+      ctx.restore();
+    }
+
+    // Other racers: a coloured token on the cell each one is standing on
+    if (room && room.phase !== "lobby") room.players.forEach(function (p) {
+      if (p.pid === myPid || p.left) return;
+      var tp = idxPos(p.idx), tc = cellCenter(tp[0], tp[1]), sl = (p.pid - 1) % 4;
+      var tx = tc.x + (sl % 2 ? 13 : -13), ty = tc.y + (sl < 2 ? -13 : 13);
+      ctx.fillStyle = COLORS[sl];
+      ctx.beginPath(); ctx.arc(tx, ty, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = "bold 9px system-ui, sans-serif";
+      ctx.fillText(p.name.charAt(0).toUpperCase(), tx, ty + 0.5);
+    });
+
+    // Win glow
+    if (won) {
+      var gp = cellCenter(GOAL[0], GOAL[1]);
+      ctx.strokeStyle = "#6f9a5a";
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(gp.x, gp.y, 24, 0, Math.PI * 2); ctx.stroke();
+    }
+  }
+
+  // ===== EVENTS =====
+  submitBtn.addEventListener("click", function (e) {
+    e.preventDefault();
+    ensureAudio();
+    placeWord(input.value);
+  });
+
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      ensureAudio();
+      placeWord(input.value);
+    }
+  });
+
+  input.addEventListener("animationend", function () { input.classList.remove("shake"); });
+  hintBtn.addEventListener("click", suggestHint);
+
+  soundBtn.addEventListener("click", function () {
+    soundOn = !soundOn;
+    updateUI();
+    if (soundOn) {
+      ensureAudio();
+      playTick(880, 0.06);
+    }
+  });
+
+  // ===== MOBILE: rules popup, fit to visual viewport =====
+  var rulesEl = document.getElementById("rules");
+  document.getElementById("rulesText").innerHTML = document.querySelector(".sub").innerHTML;
+  document.getElementById("rulesBtn").addEventListener("click", function () { rulesEl.showModal(); });
+  document.getElementById("rulesClose").addEventListener("click", function () { rulesEl.close(); });
+
+  var panelEl = document.getElementById("panel");
+  document.getElementById("miniBtn").addEventListener("click", function () { var m = panelEl.classList.toggle("mini"); this.textContent = m ? "▴" : "▾"; });
+
+  var wrap = document.getElementById("boardWrap");
+  var mobileMQ = window.matchMedia("(max-width:700px)");
+  var vv = window.visualViewport;
+  function fit() {
+    if (!mobileMQ.matches) {
+      canvas.style.width = canvas.style.height = "";
+      document.body.style.top = "";
+      return;
+    }
+    // follow the soft keyboard: pin the body to the visible area
+    document.documentElement.style.setProperty("--vh", (vv ? vv.height : innerHeight) + "px");
+    document.body.style.top = (vv ? vv.offsetTop : 0) + "px";
+    var s = Math.floor(Math.min(wrap.clientWidth, wrap.clientHeight));
+    if (s > 0) canvas.style.width = canvas.style.height = s + "px";
+  }
+  if (vv) { vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); }
+  window.addEventListener("resize", fit);
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(wrap);
+  // tapping a button must not blur the input (that would close the keyboard)
+  document.querySelectorAll(".panel button").forEach(function (b) {
+    b.addEventListener("pointerdown", function (e) { e.preventDefault(); });
+  });
+
+  // ===== RACE (multiplayer over rimba_backend's Phoenix channel "ladder:CODE") =====
+  // The room lives on the server; the host's browser picks the ladders and the roll sequence at Start,
+  // the server relays them, so every player renders the identical board. Progress is a cell-index snapshot.
+  var COLORS = ["#ce6a3a", "#4f8f92", "#8a6fb0", "#b08a2f"];
+  var CODE_RE = /^[A-HJ-KM-NP-Z2-9]{6}$/;
+  var HOST = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "localhost:4001" : "api.rimbasystem.com";
+  var TLS = location.protocol === "https:" ? "s" : "";
+  var REASONS = {
+    not_found: "This room doesn't exist or has ended. Create a new one below.",
+    ended: "This room has ended. Create a new one to keep playing.",
+    full: "That room is full (4 players). Create your own below.",
+    started: "That race has already started. Create your own below.",
+    version: "The game was updated. Please reload the page.",
+    bad_request: "Something went wrong joining. Please try again.",
+    unreachable: "Can't reach the multiplayer server right now. Check your connection and try again, or play solo."
+  };
+
+  var ROLLS = [], room = null, myPid = null, racing = false, localPhase = "", hintsLeft = 3, resultsShown = false;
+  var ws = null, topic = "", joinRef = "", seq = 0, pending = {}, hbTimer = null, retryTimer = null, joinTimer = null;
+  var retries = 0, leaving = false, joined = false;
+
+  var entryEl = document.getElementById("entry"), lobbyEl = document.getElementById("lobby"), gameEl = document.getElementById("game");
+  var entryMsg = document.getElementById("entryMsg"), createBtn = document.getElementById("createBtn");
+  var codeInput = document.getElementById("codeInput"), racersEl = document.getElementById("racers");
+  var resEl = document.getElementById("results"), nameInput = document.getElementById("nameInput");
+
+  var myKey = (function () { // per tab, so a refresh rejoins as the same player and two tabs are two players
+    var k = "";
+    try { k = sessionStorage.getItem("typpy.race.key") || ""; } catch (e) {}
+    if (!k) {
+      k = window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now();
+      try { sessionStorage.setItem("typpy.race.key", k); } catch (e) {}
+    }
+    return k;
+  })();
+  function savedName() { try { return localStorage.getItem("typpy.race.name") || null; } catch (e) { return null; } }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function ord(n) { return n + (["th", "st", "nd", "rd"][(n % 100 >> 3 ^ 1) && n % 10 < 4 ? n % 10 : 0]); }
+
+  function show(which) {
+    entryEl.hidden = which !== "entry";
+    lobbyEl.hidden = which !== "lobby";
+    gameEl.hidden = which !== "game";
+    if (which === "game") fit();
+  }
+
+  // --- connection (minimal Phoenix channel client, protocol 2.0.0) ---
+  function connect(code) {
+    topic = "ladder:" + code; leaving = false; joined = false;
+    clearTimeout(retryTimer); clearTimeout(joinTimer); clearInterval(hbTimer);
+    var mine;
+    try { mine = ws = new WebSocket("ws" + TLS + "://" + HOST + "/socket/websocket?vsn=2.0.0"); } catch (e) { return fail("unreachable"); }
+    joinTimer = setTimeout(function () { if (!joined && mine === ws) { mine.close(); } }, 8000);
+    mine.onopen = function () {
+      joinRef = String(++seq);
+      pending[joinRef] = onJoinReply;
+      mine.send(JSON.stringify([joinRef, joinRef, topic, "phx_join", { v: 1, key: myKey, name: savedName() }]));
+      hbTimer = setInterval(function () { if (mine.readyState === 1) mine.send(JSON.stringify([null, String(++seq), "phoenix", "heartbeat", {}])); }, 30000);
+    };
+    mine.onmessage = function (m) {
+      var f; try { f = JSON.parse(m.data); } catch (e) { return; }
+      var ev = f[3], p = f[4];
+      if (ev === "phx_reply") { var cb = pending[f[1]]; if (cb) { delete pending[f[1]]; cb(p.status, p.response || {}); } }
+      else if (f[2] !== topic) return;
+      else if (ev === "state") onState(p);
+      else if (ev === "closed") onClosed();
+      else if ((ev === "phx_error" || ev === "phx_close") && !leaving) mine.close(); // reconnect path below
+    };
+    mine.onclose = function () {
+      if (mine !== ws) return;
+      clearInterval(hbTimer); clearTimeout(joinTimer); joined = false;
+      if (leaving) return;
+      if (!room) return fail("unreachable");
+      var wait = Math.min(8000, 1000 * Math.pow(2, retries++));
+      setStatus("Connection lost. Reconnecting…", "warn");
+      retryTimer = setTimeout(function () { connect(topic.slice(7)); }, wait);
+    };
+  }
+
+  function push(ev, payload, cb) {
+    if (!ws || ws.readyState !== 1 || !joined) return false;
+    var r = String(++seq);
+    if (cb) pending[r] = cb;
+    ws.send(JSON.stringify([joinRef, r, topic, ev, payload]));
+    return true;
+  }
+
+  function onJoinReply(status, resp) {
+    clearTimeout(joinTimer);
+    if (status === "ok") {
+      joined = true; retries = 0; myPid = resp.pid;
+      onState(resp.room);
+      if (racing) sendProgress(); // re-send our latest cell after a dropped connection
+    } else if (room && resp.reason === "not_found") {
+      onClosed();
+    } else {
+      fail(resp.reason);
+    }
+  }
+
+  function stopConnection() {
+    leaving = true;
+    clearTimeout(retryTimer); clearTimeout(joinTimer); clearInterval(hbTimer);
+    if (ws) { try { ws.close(); } catch (e) {} }
+    joined = false;
+  }
+
+  function resetLocal() {
+    racing = false; localPhase = ""; room = null; myPid = null; won = false; resultsShown = false;
+    animToken++; clearAnimTimeouts(); placing = false;
+    if (resEl.open) resEl.close();
+  }
+
+  // Back to the entry card with a message; the URL loses ?room so a refresh doesn't loop.
+  function fail(reason) {
+    stopConnection(); resetLocal();
+    history.replaceState(null, "", location.pathname);
+    entryMsg.textContent = REASONS[reason] || REASONS.bad_request;
+    createBtn.disabled = false;
+    show("entry");
+  }
+
+  // --- server state -> screens ---
+  function onState(s) {
+    room = s;
+    var me = s.players.filter(function (p) { return p.pid === myPid; })[0];
+    if (s.phase === "lobby") {
+      if (localPhase !== "lobby") { if (resEl.open) resEl.close(); racing = false; localPhase = "lobby"; show("lobby"); }
+      renderLobby();
+    } else {
+      if (localPhase !== "playing") beginRace(me);
+      renderRacers(); render();
+      if (me && (me.rank || s.phase === "finished")) openResults(false);
+      else if (resEl.open) renderResults(false);
+    }
+  }
+
+  function onClosed() {
+    stopConnection();
+    if (localPhase === "playing") { racing = false; openResults(true); }
+    else fail("ended");
+  }
+
+  function beginRace(me) {
+    localPhase = "playing"; resultsShown = false;
+    ROLLS = room.rolls;
+    LINK_PAIRS = []; LINK_MAP = {};
+    room.links.forEach(function (l) { addPair(l[0], l[1]); });
+    animToken++; clearAnimTimeouts(); placing = false;
+    visited = {}; letters = {}; animLetters = {}; words = [];
+    won = false; hintsLeft = 3; cursorPos = [START[0], START[1]]; required = null;
+    var resume = room.phase === "finished" || !!(me && (me.idx > 0 || me.words > 0)); // refreshed mid-race
+    if (resume && me) {
+      cursorPos = idxPos(me.idx); required = me.required; won = me.idx === N * N - 1;
+      for (var i = 0; i < me.words; i++) words.push("?");
+      if (required) letters[keyOf(cursorPos[0], cursorPos[1])] = required;
+    }
+    roundMin = ROLLS[Math.min(words.length, ROLLS.length - 1)];
+    input.value = "";
+    show("game");
+    if (resume) { racing = true; setStatus("Welcome back. Next word starts with '" + (required || "any letter") + "'.", "good"); updateUI(); render(); return; }
+    countdown(3);
+  }
+
+  function countdown(n) {
+    if (localPhase !== "playing") return;
+    updateUI(); render();
+    if (n === 0) {
+      racing = true;
+      var ex = HINT_WORDS.filter(function (w) { return w.length === roundMin; });
+      setStatus("Go! Type " + ex[Math.floor(Math.random() * ex.length)] + " and press Enter. Its last letter starts your next word.", "good");
+      updateUI(); input.focus();
+      return;
+    }
+    setStatus("Get ready… " + n, "warn");
+    setTimeout(function () { countdown(n - 1); }, 1000);
+  }
+
+  function sendProgress() {
+    if (!room || room.phase === "lobby") return;
+    push("progress", { idx: snakeIndex(cursorPos[0], cursorPos[1]), required: required, words: words.length });
+  }
+
+  // --- lobby ---
+  function inviteUrl() { return location.origin + location.pathname + "?room=" + room.code; }
+
+  function renderLobby() {
+    var me = room.players.filter(function (p) { return p.pid === myPid; })[0] || {};
+    var host = room.host === myPid;
+    document.getElementById("roomCode").textContent = room.code;
+    var ul = document.getElementById("lobbyPlayers");
+    ul.textContent = "";
+    room.players.forEach(function (p) {
+      var li = el("li", p.connected ? "" : "away");
+      var d = el("span", "dotp"); d.style.background = COLORS[(p.pid - 1) % 4];
+      li.appendChild(d);
+      li.appendChild(el("span", "", p.name + (p.pid === myPid ? " (you)" : "") + (p.pid === room.host ? " · host" : "")));
+      ul.appendChild(li);
+    });
+    if (document.activeElement !== nameInput) nameInput.value = me.name || "";
+    var url = inviteUrl();
+    document.getElementById("waBtn").href = "https://wa.me/?text=" + encodeURIComponent("Race me on Words and Ladders, no sign-up: " + url + "&utm_source=whatsapp&utm_medium=share&utm_campaign=room_invite");
+    var start = document.getElementById("startBtn");
+    start.hidden = !host;
+    start.disabled = room.players.length < 2;
+    document.getElementById("lobbyNote").textContent = !host ? "Waiting for the host to start the race."
+      : room.players.length < 2 ? "Send the link to a friend. You need at least 2 players."
+      : "Everyone in? Press Start. The race begins with a 3-second countdown.";
+  }
+
+  function startRace() {
+    regenerateLinks(); // the host picks the board; the server relays it to everyone
+    var links = LINK_PAIRS.map(function (p) { return [p[0], p[1]]; });
+    var rolls = [3 + Math.floor(Math.random() * 2)];
+    for (var i = 0; i < 150; i++) rolls.push(rollMinLength());
+    document.getElementById("startBtn").disabled = true;
+    push("start", { links: links, rolls: rolls }, function (status, resp) {
+      if (status !== "ok") { document.getElementById("lobbyNote").textContent = "Couldn't start (" + (resp.reason || "error") + "). Try again."; renderLobby(); }
+    });
+  }
+
+  // --- racers strip + results ---
+  function renderRacers() {
+    racersEl.textContent = "";
+    room.players.forEach(function (p) {
+      var row = el("div", "racer"), d = el("span", "dotp"), bar = el("span", "bar"), fill = document.createElement("i");
+      d.style.background = fill.style.background = COLORS[(p.pid - 1) % 4];
+      fill.style.width = Math.round(p.idx / (N * N - 1) * 100) + "%";
+      bar.appendChild(fill);
+      row.appendChild(d);
+      row.appendChild(el("span", "nm", p.name + (p.pid === myPid ? " (you)" : "")));
+      row.appendChild(bar);
+      row.appendChild(el("span", "st", p.rank ? "#" + p.rank : p.left ? "left" : !p.connected ? "away" : Math.round(p.idx / (N * N - 1) * 100) + "%"));
+      racersEl.appendChild(row);
+    });
+  }
+
+  function renderResults(closed) {
+    var me = room.players.filter(function (p) { return p.pid === myPid; })[0] || {};
+    var sorted = room.players.slice().sort(function (a, b) {
+      return (a.rank ? a.rank : 99) - (b.rank ? b.rank : 99) || b.idx - a.idx;
+    });
+    document.getElementById("resTitle").textContent = me.rank ? "You finished " + ord(me.rank) + "!" : closed ? "The room has closed" : "Race over";
+    var ol = document.getElementById("resList");
+    ol.textContent = "";
+    sorted.forEach(function (p) {
+      var li = el("li", p.pid === myPid ? "me" : "");
+      var d = el("span", "dotp"); d.style.background = COLORS[(p.pid - 1) % 4];
+      li.appendChild(d);
+      li.appendChild(el("span", "", (p.rank ? ord(p.rank) : "–") + "  " + p.name + (p.pid === myPid ? " (you)" : "") + " · " +
+        (p.rank ? p.words + " words" : p.left ? "left the race" : "cell " + (p.idx + 1) + " of " + N * N)));
+      ol.appendChild(li);
+    });
+    var host = room.host === myPid, over = room.phase === "finished";
+    var primary = document.getElementById("resPrimary");
+    primary.hidden = !(closed || (over && host));
+    primary.textContent = closed ? "New room" : "Rematch";
+    document.getElementById("resNote").textContent = closed ? "This room was idle for too long and has closed."
+      : !over ? "Waiting for the others to finish…"
+      : host ? "Rematch keeps everyone in this room with a fresh board."
+      : "Waiting for the host to start a rematch.";
+  }
+
+  function openResults(closed) {
+    renderResults(closed);
+    if ((resultsShown && !closed) || resEl.open) return; // shown once per race: the player may have closed it to look at the board
+    resultsShown = true;
+    resEl.showModal();
+    var me = room.players.filter(function (p) { return p.pid === myPid; })[0] || {};
+    var box = document.getElementById("shareBox");
+    box.textContent = "";
+    if (window.TyppyShare) window.TyppyShare.widget(box, {
+      game: GAME,
+      text: me.rank ? "I finished " + ord(me.rank) + " of " + room.players.length + " in Words and Ladders: Race (" + me.words + " words) 🪜 Race me:" : "I'm playing Words and Ladders: Race with friends 🪜 Join us:",
+      url: location.origin + location.pathname
+    });
+  }
+
+  // --- entry + buttons ---
+  function enter(code) {
+    history.replaceState(null, "", "?room=" + code);
+    entryMsg.textContent = "Joining…";
+    connect(code);
+  }
+
+  function createRoom() {
+    createBtn.disabled = true;
+    entryMsg.textContent = "Creating your room…";
+    fetch("http" + TLS + "://" + HOST + "/api/typpy/rooms", { method: "POST" })
+      .then(function (r) { if (!r.ok) throw new Error("create"); return r.json(); })
+      .then(function (d) { createBtn.disabled = false; track("room_create", {}); enter(d.code); })
+      .catch(function () { createBtn.disabled = false; entryMsg.textContent = REASONS.unreachable; });
+  }
+
+  function joinTyped() {
+    var v = codeInput.value.toUpperCase(), m = /ROOM=([A-Z0-9]{6})/.exec(v), code = m ? m[1] : v.trim();
+    if (!CODE_RE.test(code)) { entryMsg.textContent = "A room code is 6 letters or digits, like K7M2QX. You can also paste the whole link."; return; }
+    track("room_join", {});
+    enter(code);
+  }
+
+  function leaveRoom() {
+    push("leave", {});
+    setTimeout(function () { stopConnection(); resetLocal(); history.replaceState(null, "", location.pathname); entryMsg.textContent = ""; show("entry"); }, 80);
+  }
+
+  function initPage() {
+    show("entry");
+    var m = /[?&]room=([^&]*)/.exec(location.search);
+    if (!m) return;
+    var code = decodeURIComponent(m[1]).toUpperCase();
+    if (!CODE_RE.test(code)) { entryMsg.textContent = "That link looks incomplete. Ask your friend to send it again, or type the room code."; return; }
+    track("room_join", {});
+    enter(code);
+  }
+
+  createBtn.addEventListener("click", createRoom);
+  document.getElementById("joinBtn").addEventListener("click", joinTyped);
+  codeInput.addEventListener("keydown", function (e) { if (e.key === "Enter") joinTyped(); });
+  document.getElementById("startBtn").addEventListener("click", startRace);
+  document.getElementById("lobbyLeave").addEventListener("click", leaveRoom);
+  document.getElementById("leaveBtn").addEventListener("click", leaveRoom);
+  document.getElementById("resLeave").addEventListener("click", leaveRoom);
+  document.getElementById("resClose").addEventListener("click", function () { resEl.close(); });
+  document.getElementById("resPrimary").addEventListener("click", function () {
+    if (room && room.phase === "finished" && joined) push("rematch", {});
+    else { leaveRoom(); setTimeout(createRoom, 150); }
+  });
+  document.getElementById("nameBtn").addEventListener("click", function () {
+    var n = nameInput.value.trim();
+    if (!n) return;
+    try { localStorage.setItem("typpy.race.name", n); } catch (e) {}
+    push("rename", { name: n });
+  });
+  document.getElementById("copyBtn").addEventListener("click", function () {
+    var b = this;
+    var done = function () { b.textContent = "Copied!"; setTimeout(function () { b.textContent = "Copy invite link"; }, 1500); };
+    if (navigator.clipboard) navigator.clipboard.writeText(inviteUrl()).then(done, function () { window.prompt("Copy this link:", inviteUrl()); });
+    else window.prompt("Copy this link:", inviteUrl());
+  });
+
+  // ===== INIT =====
+  (function idle() { if (!won && !placing) render(); requestAnimationFrame(idle); })(); // drives the first-cell pulse
+  initPage();
+  fit();
+})();
+</script>
+</body>
+</html>

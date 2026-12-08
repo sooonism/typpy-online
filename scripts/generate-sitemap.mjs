@@ -45,6 +45,7 @@ async function collectPages() {
     url = url.replace(/\/+/g, '/');
     if (!url.endsWith('/')) url += '/';
     if (url === '/test') continue;
+    if (url === '/games/words-and-ladders-race/') continue; // beta, noindex
     let lastmod = null;
     try {
       const stat = await fs.stat(f);
