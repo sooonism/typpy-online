@@ -115,7 +115,7 @@ const image = 'https://typpy.online/og/default.png';
   .racer .st{text-align:right;color:#8a7a66;white-space:nowrap}
   .racer.turn{color:#4a3f31;font-weight:700}
   .status.wait{color:#6d5f4e;border-color:#d6c9b4;background:#eee9e0}
-  .panel.waiting #playRow,.panel.waiting .req-grid,.panel.waiting #hintBtn{opacity:.4;filter:grayscale(1);pointer-events:none}
+  .panel.waiting #playRow,.panel.waiting .req-grid,.panel.waiting #hintBtn,.panel.waiting #cardBtn{opacity:.4;filter:grayscale(1);pointer-events:none}
   dialog .row{margin-top:6px}
   dialog h2{margin:0 0 10px;font-size:20px}
 
@@ -167,6 +167,7 @@ const image = 'https://typpy.online/og/default.png';
   <span class="beta" title="Beta: things may change or reset">BETA</span>
   <button type="button" id="rulesBtn" class="secondary" aria-label="How to play">?</button>
   <dialog id="rules"><p id="rulesText"></p><p><a href="/words-and-ladders/" style="color:rgb(206,106,58);font-weight:600">Read the full guide</a></p><button type="button" id="rulesClose">Got it</button></dialog>
+  <dialog id="repeat"><p id="repeatText"></p><form method="dialog"><button>Got it</button></form></dialog>
   <h1>Words and Ladders: Race</h1>
   <p class="sub">
     Everyone climbs the <strong>same board</strong>, <strong>one player at a time</strong>. Start at the lower-left cell.
@@ -176,6 +177,12 @@ const image = 'https://typpy.online/og/default.png';
     There are <strong>4 ladders</strong>, identical for everyone and fixed for the whole race. Only the last letter
     triggers a ladder, and one can send you up or down. Reach the crown first. The race ends when everyone but the
     last player has finished. You get 3 hints.
+    A word anyone has already used only places its first half.<br><br>
+    <strong>Win a power card</strong> with a new word that has the same letter 3 times, has 11+ letters, reads the same
+    backwards (4+ letters) or ends in J, Q, X or Z. Cards: <strong>Short Cut</strong> (any length this turn),
+    <strong>Echo</strong> (repeat a word without penalty), <strong>+1 Hint</strong>, <strong>Shift 3</strong> (jump 3 cells),
+    <strong>Block 3</strong> (hide a trap that sends a rival back 3), <strong>Letter Bomb</strong> (choose the next player's first letter),
+    <strong>Shield</strong> (stops one trap or bomb). You can hold one at a time.
   </p>
 
   <section id="entry" class="card">
@@ -227,6 +234,7 @@ const image = 'https://typpy.online/og/default.png';
       </div>
       <div class="row tools">
         <button type="button" id="hintBtn" class="secondary">Hint (3)</button>
+        <button type="button" id="cardBtn" hidden></button>
         <button type="button" id="soundBtn" class="secondary icon-btn" title="Toggle sound">🔊</button>
         <button type="button" id="leaveBtn" class="secondary">Leave</button>
       </div>
@@ -244,6 +252,12 @@ const image = 'https://typpy.online/og/default.png';
       </div>
     </div>
   </div>
+
+<dialog id="bomb">
+  <p>Pick the letter the next player must start with.</p>
+  <div id="bombLetters" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px"></div>
+  <form method="dialog" style="margin-top:12px"><button class="secondary">Cancel</button></form>
+</dialog>
 
 <dialog id="results">
   <h2 id="resTitle"></h2>
@@ -353,6 +367,13 @@ const image = 'https://typpy.online/og/default.png';
   var required = null;
   var won = false;
   var words = [];
+  var used = {};             // words already played this game
+  var halved = null;         // set when a repeat was cut in half: drives the popup
+  var card = null, armed = null, earned = null; // held power card, card in effect this turn, reason for the next award
+  var CARDS = { shortcut: ["Short Cut", "any word length this turn"], echo: ["Echo", "repeat a used word with no penalty"], hint: ["+1 Hint", "one more hint"],
+    shift: ["Shift 3", "jump 3 cells forward"], block: ["Block 3", "hide a trap that sends the next rival who lands on it back 3 cells"],
+    bomb: ["Letter Bomb", "choose the letter the next player must start with"], shield: ["Shield", "stops the next trap or letter bomb aimed at you"] };
+  var aiming = false, seenFx = 0; // choosing a cell for Block 3; last card effect already shown
   var placing = false;
   var roundMin = 2;
   var soundOn = true;
@@ -604,6 +625,11 @@ const image = 'https://typpy.online/og/default.png';
     var can = canType();
     hintBtn.disabled = !can || hintsLeft <= 0;
     hintBtn.textContent = "Hint (" + hintsLeft + ")";
+    var cardBtn = document.getElementById("cardBtn");
+    if (!can) aiming = false;
+    cardBtn.hidden = !card;
+    cardBtn.disabled = !can || !!armed;
+    if (card) cardBtn.textContent = "🃏 " + CARDS[card][0];
     submitBtn.disabled = !can;
     input.disabled = !can;
     panelEl.classList.toggle("waiting", !can);
@@ -669,6 +695,14 @@ const image = 'https://typpy.online/og/default.png';
       return;
     }
 
+    // A repeated word only places its first half
+    halved = null;
+    earned = !used[word] && !card && isWord(word) ? cardReason(word) : null;
+    if (armed !== "echo" && used[word] && isWord(word)) {
+      halved = { full: word, part: word.slice(0, Math.ceil(word.length / 2)) };
+      word = halved.part;
+    }
+
     // Where the word ends, and where the ladder (if any) takes the player. The server relays this to everyone.
     var endIdx = idxCursor + word.length - 1;
     var endPos = idxPos(endIdx);
@@ -680,7 +714,8 @@ const image = 'https://typpy.online/og/default.png';
     placing = true;
     input.value = "";
     updateUI();
-    function failed(msg) { placing = false; input.value = word; setStatus(msg, "bad"); updateUI(); }
+    var typed = halved ? halved.full : word;
+    function failed(msg) { placing = false; halved = earned = null; input.value = typed; setStatus(msg, "bad"); updateUI(); }
     var sent = push("move", { word: word, to: to }, function (status, resp) {
       if (status !== "ok") failed(resp.reason === "not_your_turn" ? "It isn't your turn yet." : "That word couldn't be sent. Try again.");
     });
@@ -699,10 +734,18 @@ const image = 'https://typpy.online/og/default.png';
     if (!me) return;
     cursorPos = idxPos(me.idx); required = me.required; won = !!me.rank;
     words = new Array(me.words);
-    roundMin = ROLLS[Math.min(me.words, ROLLS.length - 1)];
+    roundMin = armed === "shortcut" ? 1 : ROLLS[Math.min(me.words, ROLLS.length - 1)];
+  }
+
+  // Remembers a played word. A halved repeat arrives as just its first half, which must not count as used itself.
+  // ponytail: kept per browser, so a refresh mid-race forgets earlier words; have the server send the list if that matters.
+  function markUsed(w) {
+    for (var u in used) if (u.slice(0, Math.ceil(u.length / 2)) === w) return;
+    used[w] = 1;
   }
 
   function playMove(m) {
+    markUsed(m.word);
     moveQueue.push(m);
     if (!busy) nextMove();
   }
@@ -744,7 +787,8 @@ const image = 'https://typpy.online/og/default.png';
 
     function done() {
       if (animToken !== myToken) return;
-      shown[m.pid] = { idx: m.to, req: word.charAt(len - 1) };
+      var land = m.trap && !m.trap.shield ? Math.max(m.to - 3, 0) : m.to;
+      shown[m.pid] = { idx: land, req: word.charAt(len - 1) };
       letters = {}; animLetters = {};
       var who = room.players.filter(function (p) { return p.pid === m.pid; })[0];
       if (mine) {
@@ -757,9 +801,14 @@ const image = 'https://typpy.online/og/default.png';
         } else {
           note = "Placed '" + word + "'." + (teleported ? " LADDER! Jumped from cell " + (endIdx + 1) + " to cell " + (m.to + 1) + "." : "");
         }
+        armed = null;
+        applyMe();
+        showRepeat();
+        awardCard();
       } else {
         note = (who ? who.name : "Someone") + " played '" + word + "'." + (teleported ? " LADDER!" : "") + (who && who.rank ? " They reached the crown." : "");
       }
+      if (m.trap) note += m.trap.shield ? " A Shield stopped a block." : " BLOCKED! Back 3 cells.";
       nextMove();
     }
 
@@ -785,6 +834,94 @@ const image = 'https://typpy.online/og/default.png';
     statusEl.style.borderLeft = "5px solid " + colorOf(who.pid);
   }
 
+  function showRepeat() {
+    if (!halved) return;
+    document.getElementById("repeatText").innerHTML = "<strong>" + halved.full + "</strong> was already used, so you only moved half of it: <strong>" +
+      halved.part + "</strong>. Your next word starts with <strong>" + halved.part.slice(-1) + "</strong>.";
+    halved = null;
+    document.getElementById("repeat").showModal();
+  }
+
+  // ===== POWER CARDS =====
+  // Effects on the shared board go through the server; the card in hand lives only here.
+  // ponytail: a refresh loses the held card; store it on the server if players mind.
+  function cardReason(w) {
+    if (w.length > 10) return "Giant word";
+    if (/(.).*\1.*\1/.test(w)) return "Triple letter";
+    if (w.length >= 4 && w === w.split("").reverse().join("")) return "Mirror word";
+    if (/[JQXZ]$/.test(w)) return "Daredevil ending";
+    return null;
+  }
+
+  function awardCard() {
+    if (!earned || won) return;
+    var ids = Object.keys(CARDS);
+    card = ids[Math.floor(Math.random() * ids.length)];
+    document.getElementById("repeatText").innerHTML = "<strong>" + earned + "!</strong> You won the <strong>" + CARDS[card][0] +
+      "</strong> card: " + CARDS[card][1] + ". Tap it on your turn to use it.";
+    earned = null;
+    document.getElementById("repeat").showModal();
+    updateUI();
+  }
+
+  function useCard() {
+    if (!canType() || !card || armed) return;
+    var c = card;
+    if (c === "shift" || c === "shield") { sendCard(c); return; }
+    if (c === "bomb") { document.getElementById("bomb").showModal(); return; }
+    if (c === "block") {
+      aiming = !aiming;
+      setStatus(aiming ? "Tap an empty cell to hide your block there. Tap the card again to cancel." : "Block cancelled.", "warn");
+      return;
+    }
+    card = null;
+    if (c === "hint") hintsLeft++; else armed = c;
+    applyMe();
+    updateUI();
+    setStatus(CARDS[c][0] + " used: " + CARDS[c][1] + ".", "good");
+    input.focus();
+  }
+
+  function sendCard(c, arg) {
+    if (!canType() || card !== c) return;
+    var sent = push("card", { card: c, arg: arg }, function (status) {
+      if (status !== "ok") { setStatus("That card couldn't be used. Try again.", "bad"); return; }
+      card = null; aiming = false;
+      updateUI();
+    });
+    if (!sent) setStatus("Not connected. Reconnecting…", "bad");
+  }
+
+  canvas.addEventListener("click", function (e) {
+    if (!aiming || !canType()) return;
+    var box = canvas.getBoundingClientRect();
+    var c = Math.floor(((e.clientX - box.left) * SIZE / box.width - PAD) / CELL);
+    var r = N - 1 - Math.floor(((e.clientY - box.top) * SIZE / box.height - PAD) / CELL);
+    if (r < 0 || r >= N || c < 0 || c >= N) return;
+    var idx = snakeIndex(r, c);
+    var taken = (room.traps || []).some(function (t) { return t.at === idx; });
+    if (idx === 0 || idx === N * N - 1 || LINK_MAP[keyOf(r, c)] || taken) { setStatus("Pick an empty cell (not a ladder, start or crown).", "bad"); return; }
+    sendCard("block", idx);
+  });
+
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(function (ch) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "secondary"; b.textContent = ch; b.style.padding = "8px 0";
+    b.addEventListener("click", function () { document.getElementById("bomb").close(); sendCard("bomb", ch); });
+    document.getElementById("bombLetters").appendChild(b);
+  });
+
+  // A card someone used: move whoever it affected and say what happened.
+  function showFx(fx) {
+    function name(pid) { var p = room.players.filter(function (q) { return q.pid === pid; })[0]; return p ? p.name : "Someone"; }
+    room.players.forEach(function (p) { if (p.pid === fx.pid || p.pid === fx.target) shown[p.pid] = { idx: p.idx, req: p.required }; });
+    if (fx.card === "shift") note = name(fx.pid) + " used Shift 3.";
+    else if (fx.card === "shield") note = name(fx.pid) + " raised a Shield.";
+    else if (fx.card === "block") note = name(fx.pid) + " hid a block somewhere.";
+    else if (fx.card === "bomb") note = fx.shield ? name(fx.target) + "'s Shield stopped a Letter Bomb from " + name(fx.pid) + "."
+      : "Letter Bomb from " + name(fx.pid) + ": " + name(fx.target) + " must start with '" + fx.letter + "'.";
+  }
+
   // ===== HINT =====
   function suggestHint() {
     if (!canType() || hintsLeft <= 0) return;
@@ -796,7 +933,7 @@ const image = 'https://typpy.online/og/default.png';
     var candidates = HINT_WORDS.filter(function (w) {
       return w.length >= effectiveMin &&
              w.length <= remaining &&
-             (!required || w.charAt(0) === required);
+             (!required || w.charAt(0) === required) && !used[w];
     });
 
     if (candidates.length === 0 && DICT) { // the short common list ran dry: search the real dictionary
@@ -1031,6 +1168,14 @@ const image = 'https://typpy.online/og/default.png';
       });
     }
 
+    // Your own blocks (rivals' stay hidden)
+    ((room && room.traps) || []).forEach(function (t) {
+      if (t.by !== myPid) return;
+      var tp = idxPos(t.at), tc = cellCenter(tp[0], tp[1]);
+      ctx.font = "20px system-ui, sans-serif";
+      ctx.fillText("🚧", tc.x, tc.y);
+    });
+
     // The word being typed right now (pop animation), in the mover's colour
     ctx.fillStyle = animColor;
     var letterKeys = Object.keys(letters);
@@ -1257,9 +1402,10 @@ const image = 'https://typpy.online/og/default.png';
       if (localPhase !== "playing") beginRace(me);
       var m = s.last;
       if (m && m.n > seenN) {
-        if (m.n === seenN + 1) playMove(m); else { syncShown(); placing = false; } // a gap means we missed moves: just jump
+        if (m.n === seenN + 1) playMove(m); else { markUsed(m.word); syncShown(); placing = false; } // a gap means we missed moves: just jump
         seenN = m.n;
       }
+      if (s.fx && s.fx.n > seenFx) { seenFx = s.fx.n; showFx(s.fx); }
       if (!busy) { applyMe(); turnStatus(); }
       turnEnd = performance.now() + (s.turn_ms || 0);
       renderRacers(); updateUI(); render();
@@ -1287,8 +1433,9 @@ const image = 'https://typpy.online/og/default.png';
     LINK_PAIRS = []; LINK_MAP = {};
     room.links.forEach(function (l) { addPair(l[0], l[1]); });
     resetAnim();
-    visited = {}; hintsLeft = 3;
-    syncShown(); seenN = room.last ? room.last.n : 0;
+    visited = {}; hintsLeft = 3; used = {}; halved = null; card = armed = earned = null;
+    if (room.last) markUsed(room.last.word);
+    syncShown(); seenN = room.last ? room.last.n : 0; seenFx = room.fx ? room.fx.n : 0; aiming = false;
     applyMe();
     input.value = "";
     show("game");
@@ -1360,7 +1507,7 @@ const image = 'https://typpy.online/og/default.png';
       fill.style.width = Math.round(p.idx / (N * N - 1) * 100) + "%";
       bar.appendChild(fill);
       row.appendChild(d);
-      row.appendChild(el("span", "nm", p.name + (p.pid === myPid ? " (you)" : "")));
+      row.appendChild(el("span", "nm", p.name + (p.pid === myPid ? " (you)" : "") + (p.shield ? " 🛡" : "")));
       row.appendChild(bar);
       row.appendChild(el("span", "st", p.rank ? "#" + p.rank : p.left ? "left" : !p.connected ? "away" : room.turn === p.pid ? "▶ " + Math.max(0, Math.ceil((turnEnd - performance.now()) / 1000)) + "s" : Math.round(p.idx / (N * N - 1) * 100) + "%"));
       racersEl.appendChild(row);
@@ -1447,6 +1594,7 @@ const image = 'https://typpy.online/og/default.png';
   }
 
   createBtn.addEventListener("click", createRoom);
+  document.getElementById("cardBtn").addEventListener("click", useCard);
   document.getElementById("joinBtn").addEventListener("click", joinTyped);
   codeInput.addEventListener("keydown", function (e) { if (e.key === "Enter") joinTyped(); });
   document.getElementById("startBtn").addEventListener("click", startRace);

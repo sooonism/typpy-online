@@ -161,6 +161,7 @@ const schema = [
   <a class="back-link" href="/games/">← Games</a>
   <button type="button" id="rulesBtn" class="secondary" aria-label="How to play">?</button>
   <dialog id="rules"><p id="rulesText"></p><p><a href="/words-and-ladders/" style="color:rgb(206,106,58);font-weight:600">Read the full guide</a></p><button type="button" id="rulesClose">Got it</button></dialog>
+  <dialog id="repeat"><p id="repeatText"></p><form method="dialog"><button>Got it</button></form></dialog>
   <h1>Words and Ladders</h1>
   <p class="sub">
     Start at the lower-left cell. Each round, a random <strong>minimum word length</strong>
@@ -168,7 +169,7 @@ const schema = [
     When a word ends, only the <strong>last letter</strong> stays — that's what your next
     word must begin with.<br><br>
     <strong>There are always 4 ladders</strong>, random each game. Only the last letter triggers
-    a ladder — passing through one mid-word is ignored, and a ladder can send you up or down. With <em>Ladders: on</em>, a ladder is replaced after you ride it (below the halfway mark) or pass its top (above it), and they stop moving once you reach the top row. Reach the crown to win.
+    a ladder — passing through one mid-word is ignored, and a ladder can send you up or down. With <em>Ladders: on</em>, a ladder is replaced after you ride it (below the halfway mark) or pass its top (above it), and they stop moving once you reach the top row. Reach the crown to win. Used a word twice? Only its first half is placed.
   </p>
 
   <div class="game">
@@ -318,6 +319,8 @@ const schema = [
   var required = null;
   var won = false;
   var words = [];
+  var used = {};             // words already played this game
+  var halved = null;         // set when a repeat was cut in half: drives the popup
   var placing = false;
   var roundMin = 2;
   var soundOn = true;
@@ -588,6 +591,8 @@ const schema = [
     required = null;
     won = false;
     words = [];
+    used = {};
+    halved = null;
     roundMin = 3 + Math.floor(Math.random() * 2); // first round is always an easy 3-4 letters
 
     regenerateLinks();
@@ -660,6 +665,13 @@ const schema = [
     if (word.length > remaining) {
       setStatus("Word too long — only " + remaining + " cell(s) remain to reach the goal.", "bad");
       return;
+    }
+
+    // A repeated word only places its first half
+    halved = null;
+    if (used[word] && isWord(word)) {
+      halved = { full: word, part: word.slice(0, Math.ceil(word.length / 2)) };
+      word = halved.part;
     }
 
     // Build placements along the snake
@@ -763,6 +775,7 @@ const schema = [
       cursorPos = newCursorPos;
       required = newRequired;
       words.push(placedWord);
+      used[placedWord] = 1;
       roundMin = rollMinLength();
       placements.forEach(function (q) { visited[keyOf(q.pos[0], q.pos[1])] = 1; });
       visited[keyOf(cursorPos[0], cursorPos[1])] = 1;
@@ -795,9 +808,18 @@ const schema = [
       render();
       updateUI();
       if (!won) input.focus(); // the "Start with" box shows the required letter; typing it again is up to the player
+      showRepeat();
     }
 
     step();
+  }
+
+  function showRepeat() {
+    if (!halved) return;
+    document.getElementById("repeatText").innerHTML = "<strong>" + halved.full + "</strong> was already used, so you only moved half of it: <strong>" +
+      halved.part + "</strong>. Your next word starts with <strong>" + halved.part.slice(-1) + "</strong>.";
+    halved = null;
+    document.getElementById("repeat").showModal();
   }
 
   // ===== HINT =====
@@ -811,7 +833,7 @@ const schema = [
     var candidates = HINT_WORDS.filter(function (w) {
       return w.length >= effectiveMin &&
              w.length <= remaining &&
-             (!required || w.charAt(0) === required);
+             (!required || w.charAt(0) === required) && !used[w];
     });
 
     if (candidates.length === 0 && DICT) { // the short common list ran dry: search the real dictionary
