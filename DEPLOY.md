@@ -37,3 +37,5 @@ Verified 2026-10-20 via the `<meta name="msvalidate.01" content="FDCE188679599DD
 ## IndexNow
 
 Key file `public/b52fe43a7c38c995c3b5ff2a819a95c1.txt` (same key on all four sites) is served at the site root. After any deploy that adds or changes pages, re-ping: `~/gitlab/pi_agents/marketing-agents/scripts/indexnow.sh <host> [sitemap-url]` (sitemap defaults to `/sitemap.xml`; tinymath and tinyform use `/sitemap-index.xml`). Set up 2026-10-20.
+
+Note from the 2026-12-12 deploy (Smol Launch badge in `src/components/footer.astro`): backup `~/typpy/public.bak-2026-12-12-smollaunch`, then extracted `dist/` over `public/` in place (tar, no stale-file removal, since only the footer changed). Verified: `curl -s https://typpy.online/ | grep -c smollaunch` → 1.
