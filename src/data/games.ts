@@ -22,6 +22,7 @@ export const games = [
 	},
 	{
 		slug: "typerush",
+		more: true,
 		title: "Type Rush",
 		description:
 			"Type Rush: a fast arcade typing challenge with collectible diamonds.",
@@ -30,6 +31,7 @@ export const games = [
 	},
 	{
 		slug: "zentype-reverse",
+		more: true,
 		title: "ZenType Reverse",
 		description: "ZenType Reverse: type backwards to train focus and accuracy.",
 		image: "/games/zentype_reverse.png",
@@ -58,6 +60,7 @@ export const games = [
 	},
 	{
 		slug: "words-and-ladders",
+		added: "2026-11-15",
 		title: "Words and Ladders",
 		description:
 			"A snakes-and-ladders word chain — type words along the path, link them by last letter, and climb to the crown.",
@@ -65,6 +68,7 @@ export const games = [
 	},
 	{
 		slug: "mend",
+		added: "2026-11-30",
 		title: "Mend",
 		description:
 			"A quiet word puzzle — words are broken into pieces; type the ones you can rebuild and watch them come back together.",
@@ -72,6 +76,7 @@ export const games = [
 	},
 	{
 		slug: "jumble",
+		added: "2026-12-05",
 		title: "Jumble",
 		description:
 			"Unscramble words with fixed first and last letters — climb from 6 letters to 13 before you run out of lives.",

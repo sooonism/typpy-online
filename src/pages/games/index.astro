@@ -8,7 +8,7 @@ const description = 'Cozy typing games with no countdown, led by Tidy, plus a fe
 
 // no countdown (Tidy has no clock at all; the others count up for stats only)
 const calm = new Set(['tidy', 'tidy-es', 'tidy-ja', 'tidy-ms', 'tidy-zh', 'zentype', 'zentype-reverse', 'typespace', 'words-and-ladders', 'mend']);
-const sorted = [...games].sort((a, b) => Number(calm.has(b.slug)) - Number(calm.has(a.slug)));
+const sorted = [...games].sort((a, b) => Number(!!a.more) - Number(!!b.more) || Number(calm.has(b.slug)) - Number(calm.has(a.slug)));
 // newest game goes right after Tidy, with a "New" pill
 const newSlug = 'mend';
 sorted.splice(1, 0, ...sorted.splice(sorted.findIndex(g => g.slug === newSlug), 1));
@@ -72,7 +72,9 @@ const schema = [
       </section>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-        {sorted.map(game => (
+        {sorted.map((game, i) => (
+          <>
+          {game.more && !sorted[i - 1]?.more && <h2 class="col-span-full text-xl font-bold mt-4">More games</h2>}
           <a href={game.href} class="block rounded-2xl border border-outline-variant overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition duration-200 group bg-white">
             {game.image ? (
               <img src={game.image} alt={game.title} class="w-full h-40 object-cover" />
@@ -89,6 +91,7 @@ const schema = [
               </div>
             </div>
           </a>
+          </>
         ))}
       </div>
 

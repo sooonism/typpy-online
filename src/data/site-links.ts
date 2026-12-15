@@ -14,7 +14,7 @@ export const primaryNavLinks = [
   },
   { href: '/games/', label: 'games' },
   {
-    href: '/games/mend/', label: 'mend', badge: 'new',
+    href: '/games/mend/', label: 'mend',
     children: [
       { href: '/mend/', label: 'how to play' },
       { href: '/games/mend/', label: 'play mend' }
@@ -25,6 +25,13 @@ export const primaryNavLinks = [
     children: [
       { href: '/words-and-ladders/', label: 'how to play' },
       { href: '/games/words-and-ladders/', label: 'play words and ladders' }
+    ]
+  },
+  {
+    href: '/games/jumble/', label: 'jumble', badge: 'new',
+    children: [
+      { href: '/jumble/', label: 'how to play' },
+      { href: '/games/jumble/', label: 'play jumble' }
     ]
   },
   {
