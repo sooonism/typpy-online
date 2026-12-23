@@ -5,7 +5,13 @@ import { games } from '@/data/games';
 const title = 'Typpy — Relaxing Typing Games, No Timer';
 const description = 'Cozy typing games with no timer and no score pressure. Tidy a room of words, clear your head, and let your typing settle. Free in your browser.';
 const url = 'https://typpy.online/';
-const newest = games.filter(g => g.added).sort((a, b) => b.added.localeCompare(a.added)).slice(0, 3);
+// Homepage showcase: the four calm-first games, with animated previews from scripts/video/make_gifs.sh
+const showcase = [
+	{ slug: 'tidy', gif: '/games/tidy.gif', tag: 'No countdown', alt: 'Tidy: typing a word to clear it from a room full of words' },
+	{ slug: 'mend', gif: '/games/mend.gif', tag: 'No countdown', alt: 'Mend: broken pieces of rainbow coming together as it is typed' },
+	{ slug: 'words-and-ladders', gif: '/games/words-and-ladders.gif', tag: 'No countdown', alt: 'Words and Ladders: typing PURPLE so its last letter rides a ladder up the board' },
+	{ slug: 'jumble', gif: '/games/jumble.gif', tag: 'With lives', alt: 'Jumble: typing anchor to solve a scrambled six-letter word' },
+].map((s) => ({ ...games.find((g) => g.slug === s.slug), ...s }));
 const faq = [
 	['What is a relaxing typing game?', "One without a countdown or a score to beat. In Typpy's Tidy you clear a pile of words at your own pace, and nothing happens if you pause."],
 	['Is there a typing game with no timer?', "Tidy has no clock at all. Mend, Words and Ladders, ZenType and TypeSpace also have no countdown, and ZenType and TypeSpace keep their live stats (time, WPM, accuracy) hidden until you choose to show them. All are free, with no signup."],
@@ -28,7 +34,7 @@ const schema = [
 					<div class="lg:w-1/2 text-center lg:text-left">
 						<h1 class="text-4xl md:text-6xl font-black tracking-tight text-on-surface mb-4 leading-[0.95]">Relaxing typing games, no timer</h1>
 						<p class="text-lg md:text-xl text-on-surface mb-3"><strong>Typpy is a free collection of calm typing games you play in your browser.</strong> No clock, no streaks, no signup. Pause whenever you like and nothing happens.</p>
-						<p class="text-on-surface-variant leading-relaxed mb-7">Start with <a href="/games/tidy/" class="underline hover:text-primary">Tidy</a>: a drifting pile of words, and only your typing to clear it. Prefer a puzzle? Try a newer game below.</p>
+						<p class="text-on-surface-variant leading-relaxed mb-7">Start with <a href="/games/tidy/" class="underline hover:text-primary">Tidy</a>: a drifting pile of words, and only your typing to clear it. Prefer a puzzle? Try Mend, Jumble or Words and Ladders below.</p>
 						<div class="flex flex-wrap items-center justify-center lg:justify-start gap-3">
 							<a href="/games/tidy/" class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-brand-red text-white font-bold shadow-md hover:-translate-y-0.5 transition-transform">
 								<span class="material-symbols-outlined text-[18px]">play_arrow</span>
@@ -51,17 +57,20 @@ const schema = [
 			</div>
 		</section>
 
-		<!-- Newest games, driven by `added` in games.ts -->
+		<!-- Four games with animated previews (GIFs from scripts/video/make_gifs.sh) -->
 		<section class="px-6 md:px-12 pb-section w-full max-w-6xl mx-auto">
-			<h2 class="text-2xl md:text-3xl font-extrabold mb-2">New games</h2>
-			<p class="text-on-surface-variant mb-6">The three newest, most recent first.</p>
-			<div class="grid md:grid-cols-3 gap-6">
-				{newest.map((game, i) => (
-					<a href={game.href} class="block rounded-2xl border border-outline-variant bg-surface-container-low p-6 hover:shadow-lg hover:-translate-y-0.5 transition duration-200">
-						{i === 0 && <span class="inline-block mb-3 px-2 py-0.5 rounded-full bg-brand-red text-white text-[11px] font-bold uppercase tracking-[0.15em]">Newest</span>}
-						<h3 class="text-xl font-bold mb-2">{game.title}</h3>
-						<p class="text-sm text-on-surface-variant leading-relaxed mb-4">{game.description}</p>
-						<span class="inline-block px-4 py-2 bg-primary text-white rounded-full text-sm font-semibold">Play {game.title}</span>
+			<h2 class="text-2xl md:text-3xl font-extrabold mb-2">Four games to play</h2>
+			<p class="text-on-surface-variant mb-6">Real gameplay, looping. Three have no countdown at all; Jumble gives you three lives.</p>
+			<div class="grid md:grid-cols-2 gap-6">
+				{showcase.map((game) => (
+					<a href={game.href} class="group block rounded-2xl border border-outline-variant bg-surface-container-low overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition duration-200">
+						<img src={game.gif} alt={game.alt} width="640" height="360" loading="lazy" decoding="async" class="block w-full h-auto aspect-video object-cover border-b border-outline-variant bg-surface-container-low" />
+						<div class="p-6">
+							<span class="inline-block mb-2 px-2 py-0.5 rounded-full border border-outline-variant text-[11px] uppercase tracking-[0.15em] text-on-surface-variant">{game.tag}</span>
+							<h3 class="text-xl font-bold mb-2 group-hover:text-primary transition-colors">{game.title}</h3>
+							<p class="text-sm text-on-surface-variant leading-relaxed mb-4">{game.description}</p>
+							<span class="inline-block px-4 py-2 bg-primary text-white rounded-full text-sm font-semibold group-hover:bg-brand-red transition-colors">Play {game.title}</span>
+						</div>
 					</a>
 				))}
 			</div>

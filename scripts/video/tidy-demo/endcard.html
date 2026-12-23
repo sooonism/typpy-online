@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tidy demo — end card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #f1e9dd; }
+  #stage {
+    position: fixed; inset: 0; overflow: hidden;
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #2a1615;
+    background:
+      radial-gradient(circle 972px at 50% -15%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0) 100%),
+      linear-gradient(180deg, #faf6ef 0%, #f1e9dd 60%, #e6dbcb 100%);
+  }
+  .tile {
+    position: absolute; white-space: nowrap; font-weight: 600;
+    color: hsl(var(--h), 18%, 30%);
+    background: hsl(var(--h), 34%, 97%);
+    border: 2px solid hsl(var(--h), 24%, 86%);
+    border-radius: 16px; padding: 12px 26px;
+    box-shadow: 0 6px 20px rgba(110, 88, 62, 0.12);
+    opacity: 0; will-change: transform, opacity;
+  }
+  #center {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding-bottom: 10px; text-align: center;
+  }
+  #logo { width: 250px; height: auto; display: block; opacity: 0; }
+  #h1 {
+    font-size: 156px; font-weight: 900; letter-spacing: -0.05em; line-height: 0.95;
+    margin-top: 30px; opacity: 0; will-change: transform, opacity;
+  }
+  #h1 span { color: #e60023; }
+  #sub {
+    font-size: 42px; font-weight: 600; letter-spacing: -0.015em; color: #6b5b49;
+    margin-top: 22px; opacity: 0; will-change: transform, opacity;
+  }
+  #pill {
+    display: inline-block; margin-top: 44px; background: #e60023; color: #fff;
+    font-size: 44px; font-weight: 800; letter-spacing: -0.01em; line-height: 1;
+    padding: 22px 52px 24px; border-radius: 26px;
+    box-shadow: 0 16px 40px rgba(230, 0, 35, 0.26);
+    opacity: 0; will-change: transform, opacity;
+  }
+  #meta { font-size: 28px; font-weight: 600; color: #7d6d59; margin-top: 34px; opacity: 0; will-change: transform, opacity; }
+  #langs { font-size: 24px; font-weight: 500; color: #a0907c; margin-top: 10px; opacity: 0; will-change: transform, opacity; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="tile" data-ph="0.2" data-rot="-5" style="--h:188; left:118px; top:148px; font-size:40px;">gentle</div>
+  <div class="tile" data-ph="1.4" data-rot="4" style="--h:328; left:1570px; top:186px; font-size:38px;">quiet</div>
+  <div class="tile" data-ph="2.1" data-rot="-2.5" style="--h:24; left:88px; top:478px; font-size:36px;">drift</div>
+  <div class="tile" data-ph="2.9" data-rot="2.5" style="--h:92; left:1636px; top:500px; font-size:36px;">bloom</div>
+  <div class="tile" data-ph="3.6" data-rot="3" style="--h:148; left:170px; top:800px; font-size:42px;">calm</div>
+  <div class="tile" data-ph="4.4" data-rot="-4" style="--h:258; left:1536px; top:790px; font-size:40px;">cloud</div>
+
+  <div id="center">
+    <img id="logo" src="../../../public/logo.svg" alt="Typpy">
+    <div id="h1">Tidy<span>.</span></div>
+    <div id="sub">A calm typing game with no timer.</div>
+    <div id="pill">typpy.online/tidy</div>
+    <div id="meta">Free in your browser &middot; No sign-up</div>
+    <div id="langs">English &middot; Espa&ntilde;ol &middot; &#26085;&#26412;&#35486; &middot; &#31616;&#20307;&#20013;&#25991; &middot; Bahasa Melayu</div>
+  </div>
+</div>
+<script>
+  window.__duration = 2.9;
+  const $ = (id) => document.getElementById(id);
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+  const eo = (x) => 1 - Math.pow(1 - clamp01(x), 3);
+  function rise(el, p, dy) {
+    el.style.opacity = p.toFixed(4);
+    el.style.transform = `translateY(${((1 - p) * dy).toFixed(2)}px)`;
+  }
+  const tiles = Array.from(document.querySelectorAll('.tile')).map((el) => ({
+    el, ph: parseFloat(el.dataset.ph), rot: parseFloat(el.dataset.rot),
+  }));
+  window.seek = (t) => {
+    rise($('logo'), eo(t / 0.5), 16);
+    rise($('h1'), eo((t - 0.12) / 0.55), 28);
+    rise($('sub'), eo((t - 0.28) / 0.55), 18);
+    const pp = eo((t - 0.44) / 0.55);
+    const pill = $('pill');
+    pill.style.opacity = pp.toFixed(4);
+    pill.style.transform = `translateY(${((1 - pp) * 20 + Math.sin(Math.max(0, t - 1.0) * 1.8) * 3).toFixed(2)}px) scale(${(0.94 + 0.06 * pp).toFixed(4)})`;
+    rise($('meta'), eo((t - 0.62) / 0.55), 12);
+    rise($('langs'), eo((t - 0.76) / 0.55), 10);
+    const tp = eo((t - 0.1) / 0.8);
+    for (const { el, ph, rot } of tiles) {
+      el.style.opacity = (0.82 * tp).toFixed(4);
+      el.style.transform = `translateY(${(Math.sin(t * 0.85 + ph) * 6).toFixed(2)}px) rotate(${(rot + Math.sin(t * 0.5 + ph) * 1.5).toFixed(2)}deg)`;
+    }
+  };
+  window.__sceneReady = document.fonts.ready.then(() => true);
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Typpy demo — end card</title>
+<style>
+  @font-face { font-family: 'Plus Jakarta Sans'; src: url('fonts/Jakarta-latin.woff2') format('woff2'); font-weight: 200 900; font-style: normal; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #efe7da; }
+  #stage {
+    position: fixed; inset: 0; overflow: hidden;
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #2a1615;
+    background: radial-gradient(circle at 50% 0%, #faf6ef, #efe7da 60%, #e6dbcb);
+  }
+  .tile {
+    position: absolute; white-space: nowrap; font-weight: 600;
+    color: hsl(var(--h), 18%, 30%);
+    background: hsl(var(--h), 34%, 97%);
+    border: 2px solid hsl(var(--h), 24%, 86%);
+    border-radius: 16px; padding: 10px 24px;
+    box-shadow: 0 6px 20px rgba(110, 88, 62, 0.12);
+    opacity: 0; will-change: transform, opacity;
+  }
+  #center {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding-bottom: 10px; text-align: center;
+  }
+  #logo { height: auto; display: block; opacity: 0; }
+  #h1 {
+    font-weight: 900; letter-spacing: -0.05em; line-height: 0.95;
+    opacity: 0; will-change: transform, opacity; white-space: nowrap;
+  }
+  #h1 span { color: #e60023; }
+  #sub {
+    font-weight: 600; letter-spacing: -0.015em; color: #6b5b49;
+    opacity: 0; will-change: transform, opacity; white-space: nowrap;
+  }
+  #pill {
+    display: inline-block; background: #e60023; color: #fff;
+    font-weight: 800; letter-spacing: -0.01em; line-height: 1;
+    box-shadow: 0 16px 40px rgba(230, 0, 35, 0.26);
+    opacity: 0; will-change: transform, opacity; white-space: nowrap;
+  }
+  #meta { font-weight: 600; color: #7d6d59; opacity: 0; will-change: transform, opacity; }
+  #meta2 { font-weight: 500; color: #a0907c; opacity: 0; will-change: transform, opacity; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="tiles"></div>
+  <div id="center">
+    <img id="logo" src="../../../public/logo.svg" alt="Typpy">
+    <div id="h1"></div>
+    <div id="sub"></div>
+    <div id="pill"></div>
+    <div id="meta"></div>
+    <div id="meta2"></div>
+  </div>
+</div>
+<script>
+  const C = window.__ENDCARD;
+  const P = !!C.portrait;
+  window.__duration = C.duration || 2.9;
+  const $ = (id) => document.getElementById(id);
+  const setS = (el, css) => { for (const k in css) el.style[k] = css[k]; };
+  setS($('logo'), { width: (P ? (C.logoW || 190) : 250) + 'px' });
+  setS($('h1'), { fontSize: (C.h1Size || (P ? 120 : 156)) + 'px', marginTop: (P ? 24 : 30) + 'px' });
+  $('h1').innerHTML = C.title + '<span>.</span>';
+  setS($('sub'), { fontSize: (C.subSize || (P ? 34 : 42)) + 'px', marginTop: (P ? 16 : 22) + 'px', maxWidth: P ? '920px' : 'none', whiteSpace: P ? 'normal' : 'nowrap' });
+  $('sub').textContent = C.sub;
+  $('pill').textContent = C.url;
+  setS($('pill'), { fontSize: (C.pillSize || (P ? 36 : 44)) + 'px', marginTop: (P ? 30 : 42) + 'px', padding: P ? '19px 40px 21px' : '22px 52px 24px', borderRadius: P ? '22px' : '26px' });
+  setS($('meta'), { fontSize: (P ? 25 : 28) + 'px', marginTop: (P ? 26 : 32) + 'px' });
+  $('meta').textContent = C.meta || 'Free in your browser \u00b7 No sign-up';
+  setS($('meta2'), { fontSize: (P ? 21 : 24) + 'px', marginTop: P ? '8px' : '10px' });
+  $('meta2').textContent = C.meta2 || '';
+  if (!C.meta2) $('meta2').style.display = 'none';
+  const tilesHost = $('tiles');
+  const tiles = (C.tiles || []).map((t, i) => {
+    const el = document.createElement('div');
+    el.className = 'tile';
+    el.textContent = t.text;
+    el.style.cssText = `--h:${t.hue};left:${t.left}px;top:${t.top}px;font-size:${t.size}px;`;
+    if (t.rot) el.style.setProperty('--r', t.rot);
+    tilesHost.appendChild(el);
+    return { el, rot: t.rot || 0, ph: t.ph ?? (i * 0.9), delay: t.delay ?? 0.1 };
+  });
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+  const eo = (x) => 1 - Math.pow(1 - clamp01(x), 3);
+  function rise(el, p, dy) {
+    el.style.opacity = p.toFixed(4);
+    el.style.transform = `translateY(${((1 - p) * dy).toFixed(2)}px)`;
+  }
+  window.seek = (t) => {
+    rise($('logo'), eo(t / 0.5), 16);
+    rise($('h1'), eo((t - 0.12) / 0.55), 28);
+    rise($('sub'), eo((t - 0.28) / 0.55), 18);
+    const pp = eo((t - 0.44) / 0.55);
+    const pill = $('pill');
+    pill.style.opacity = pp.toFixed(4);
+    pill.style.transform = `translateY(${((1 - pp) * 20 + Math.sin(Math.max(0, t - 1.0) * 1.8) * 3).toFixed(2)}px) scale(${(0.94 + 0.06 * pp).toFixed(4)})`;
+    rise($('meta'), eo((t - 0.62) / 0.55), 12);
+    if (C.meta2) rise($('meta2'), eo((t - 0.76) / 0.55), 10);
+    for (const { el, rot, ph, delay } of tiles) {
+      const tp = eo((t - delay) / 0.8);
+      el.style.opacity = (0.85 * tp).toFixed(4);
+      el.style.transform = `translateY(${(Math.sin(t * 0.85 + ph) * 6).toFixed(2)}px) rotate(${(rot + Math.sin(t * 0.5 + ph) * 1.5).toFixed(2)}deg)`;
+    }
+  };
+  window.__sceneReady = document.fonts.ready.then(() => true);
+</script>
+</body>
+</html>
