@@ -3,7 +3,10 @@ title: "Duolingo for Grammar, Tidy for Vocabulary"
 date: "2026-10-21"
 author: "Typpy Team"
 excerpt: "Duolingo taught me how sentences fit together. Tidy is for the words that still won't stick, practised at my own pace. Not better, just different."
+image: "/og/Duolingo_and_Tidy_20261021.png"
 ---
+
+![Duolingo for grammar, Tidy for vocabulary](/og/Duolingo_and_Tidy_20261021.png)
 
 I've used Duolingo for years. It taught me enough to see how sentences are put together: word order, verb forms, the little patterns that make a language click. But I kept hitting the same wall. I understood the sentence, yet a few words in it just wouldn't stick.
 

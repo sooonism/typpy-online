@@ -5,17 +5,18 @@ import alts from '@/data/alternatives.json';
 const title = 'Calm Alternatives to Popular Games — Typpy';
 const description = 'Looking for something like Solitaire, Wordle, Tetris or Sudoku, but calmer? Typpy is a free set of quiet word and typing games. Pick the game you like and see what to play instead.';
 const url = 'https://typpy.online/alternatives/';
+const image = 'https://typpy.online/og/hero-alternatives.png';
 const links = [
   { href: '/solitaire-alternative/', name: 'Solitaire' },
   ...alts.map(a => ({ href: `/${a.slug}-alternative/`, name: a.name }))
 ];
 const schema = [
-  { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Calm alternatives to popular games', description, url, inLanguage: 'en' },
+  { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Calm alternatives to popular games', description, url, image, inLanguage: 'en' },
   { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: links.map((l, i) => ({ '@type': 'ListItem', position: i + 1, name: `${l.name} alternative`, url: `https://typpy.online${l.href}` })) }
 ];
 ---
 
-<Layout title={title} description={description} url={url} keywords="game alternatives, games like solitaire, calm games, relaxing word games" schema={schema}>
+<Layout title={title} description={description} url={url} image={image} keywords="game alternatives, games like solitaire, calm games, relaxing word games" schema={schema}>
   <main class="flex-grow w-full px-6 md:px-12 py-section">
     <div class="max-w-3xl mx-auto pt-16 md:pt-24 space-y-8">
       <header>

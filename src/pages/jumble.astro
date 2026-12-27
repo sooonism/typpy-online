@@ -4,6 +4,7 @@ import Layout from '@/layouts/Layout.astro';
 const title = 'Jumble: Unscramble Words With Fixed First and Last Letters — How to Play — Typpy';
 const description = 'Jumble is a free word-unjumbling game inspired by the scrambled-letters reading effect: first and last letters stay put, the middle is shuffled. How to play, the research behind it, and FAQ.';
 const url = 'https://typpy.online/jumble/';
+const image = 'https://typpy.online/og/hero-jumble.png';
 const keywords = 'jumble, scrambled letters reading, unscramble words game, word scramble first last letter, Rawlinson jumbled letters, transposed letter effect, word scramble typing game';
 
 const steps = [
@@ -41,6 +42,7 @@ const schema = [
     name: title.split(' — ')[0],
     description,
     url,
+    image,
     inLanguage: 'en',
     about: { '@type': 'VideoGame', name: 'Jumble', url: 'https://typpy.online/games/jumble/' }
   },
@@ -67,7 +69,7 @@ const schema = [
 ];
 ---
 
-<Layout title={title} description={description} url={url} keywords={keywords} schema={schema}>
+<Layout title={title} description={description} url={url} image={image} keywords={keywords} schema={schema}>
   <main class="flex-grow w-full px-6 md:px-12 py-section">
     <div class="max-w-3xl mx-auto pt-16 md:pt-24 space-y-12">
       <header>
@@ -86,6 +88,8 @@ const schema = [
           Play Jumble
         </a>
       </header>
+
+      <img src="/og/hero-jumble.png" alt="Jumble: unscramble words with the first and last letters fixed" width="1200" height="630" class="w-full rounded-2xl border border-outline-variant shadow-sm" />
 
       <section>
         <h2 class="text-2xl font-bold tracking-tight mb-4">How to play Jumble</h2>

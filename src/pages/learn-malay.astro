@@ -4,6 +4,7 @@ import Layout from '@/layouts/Layout.astro';
 const title = 'Malay Typing Game: Bahasa Melayu Typing Practice, 3,000 Words — Typpy';
 const description = 'Free Malay typing game: type the 3,000 most common Bahasa Melayu words on any keyboard, with an English meaning for every word. No timer, no sign-up.';
 const url = 'https://typpy.online/learn-malay/';
+const image = 'https://typpy.online/og/hero-tidy-ms.png';
 const keywords = 'malay typing game, bahasa melayu typing game, malay typing practice, malay typing, permainan menaip, learn malay vocabulary, common malay words, learn malay by typing';
 
 const faqs = [
@@ -44,6 +45,7 @@ const schema = [
     name: title.split(' — ')[0],
     description,
     url,
+    image,
     inLanguage: 'en'
   },
   {
@@ -58,7 +60,7 @@ const schema = [
 ];
 ---
 
-<Layout title={title} description={description} url={url} keywords={keywords} schema={schema}>
+<Layout title={title} description={description} url={url} image={image} keywords={keywords} schema={schema}>
   <main class="flex-grow w-full px-6 md:px-12 py-section">
     <div class="max-w-3xl mx-auto pt-16 md:pt-24 space-y-12">
       <header>
@@ -78,6 +80,8 @@ const schema = [
           Play Tidy Bahasa Melayu
         </a>
       </header>
+
+      <img src="/og/hero-tidy-ms.png" alt="Tidy Bahasa Melayu: 3,000 everyday Malay words, with meanings" width="1200" height="630" class="w-full rounded-2xl border border-outline-variant shadow-sm" />
 
       <section>
         <h2 class="text-2xl font-bold tracking-tight mb-4">How it works</h2>

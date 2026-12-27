@@ -4,6 +4,7 @@ import Layout from '@/layouts/Layout.astro';
 const title = 'Mend: A Calm Word Puzzle With No Timer — How to Play — Typpy';
 const description = 'Mend is a free word puzzle with no timer: words are broken into pieces, and you type the ones you can rebuild. How to play, tips and FAQ. No sign-up.';
 const url = 'https://typpy.online/mend/';
+const image = 'https://typpy.online/og/hero-mend.png';
 const keywords = 'mend word puzzle, calm word game, broken word puzzle, word pieces game, relaxing word game no timer, zen word game, word puzzle online free';
 
 const steps = [
@@ -40,6 +41,7 @@ const schema = [
     name: title.split(' — ')[0],
     description,
     url,
+    image,
     inLanguage: 'en',
     about: { '@type': 'VideoGame', name: 'Mend', url: 'https://typpy.online/games/mend/' }
   },
@@ -66,7 +68,7 @@ const schema = [
 ];
 ---
 
-<Layout title={title} description={description} url={url} keywords={keywords} schema={schema}>
+<Layout title={title} description={description} url={url} image={image} keywords={keywords} schema={schema}>
   <main class="flex-grow w-full px-6 md:px-12 py-section">
     <div class="max-w-3xl mx-auto pt-16 md:pt-24 space-y-12">
       <header>
@@ -85,6 +87,8 @@ const schema = [
           Play Mend
         </a>
       </header>
+
+      <img src="/og/hero-mend.png" alt="Mend: a calm word puzzle with no timer, broken words pieced together" width="1200" height="630" class="w-full rounded-2xl border border-outline-variant shadow-sm" />
 
       <section>
         <h2 class="text-2xl font-bold tracking-tight mb-4">How to play Mend</h2>

@@ -3,7 +3,10 @@ title: "VowerSplit: The Missing Space Game"
 date: "2026-08-04"
 author: "Typpy Team"
 excerpt: "I typed too fast without looking, made a mess of spaces, and accidentally turned my typos into a game idea."
+image: "/og/VowerSplit_20260804.png"
 ---
+
+![VowerSplit: spot the missing vowel between two words](/og/VowerSplit_20260804.png)
 
 ## The typo that started it all
 

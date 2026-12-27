@@ -23,11 +23,12 @@ const picks = a.picks.map(p => ({ ...typpy[p.g], feel: p.feel }));
 const title = `${a.title} — Typpy`;
 const description = `${a.lede} Free, in your browser.`.slice(0, 300);
 const url = `https://typpy.online/${a.slug}-alternative/`;
+const image = `https://typpy.online/og/hero-${a.slug}-alternative.png`;
 const keywords = `${a.name} alternative, games like ${a.name}, ${a.name} alternative free, relaxing games like ${a.name}, calm word games`;
 const faqs = a.faqs.map(([q, ans]) => ({ q, a: ans }));
 
 const schema = [
-  { '@context': 'https://schema.org', '@type': 'WebPage', name: a.title, description, url, inLanguage: 'en' },
+  { '@context': 'https://schema.org', '@type': 'WebPage', name: a.title, description, url, image, inLanguage: 'en' },
   {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
@@ -43,7 +44,7 @@ const i = a.title.toLowerCase().indexOf(a.accent.toLowerCase());
 const before = a.title.slice(0, i), accent = a.title.slice(i, i + a.accent.length), after = a.title.slice(i + a.accent.length);
 ---
 
-<Layout title={title} description={description} url={url} keywords={keywords} schema={schema}>
+<Layout title={title} description={description} url={url} image={image} keywords={keywords} schema={schema}>
   <main class="flex-grow w-full px-6 md:px-12 py-section">
     <div class="max-w-3xl mx-auto pt-16 md:pt-24 space-y-12">
       <header>

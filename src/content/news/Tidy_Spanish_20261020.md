@@ -3,7 +3,10 @@ title: "I Can Follow Spanish Grammar. I Just Don't Know the Words. So I Made Tid
 date: "2026-10-20"
 author: "Typpy Team"
 excerpt: "Duolingo got me the grammar basics. Vocabulary is where I'm stuck. While playing with Tidy, it hit me that a pile of words you clear by typing might be the missing piece. Here's the experiment."
+image: "/og/Tidy_Spanish_20261020.png"
 ---
+
+![Tidy en español: 3,000 common Spanish words, typed without accents](/og/Tidy_Spanish_20261020.png)
 
 ## The wall I keep hitting
 

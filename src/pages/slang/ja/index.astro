@@ -5,6 +5,7 @@ import WORDS from '@/data/slang-ja-words.json';
 const title = 'Japanese Texting Slang: 40 Words You Will See in LINE Chats — Typpy';
 const description = 'Why textbook Japanese is not enough for chats, and 40 common texting slang words (りょ, 草, とりま, それな) with meanings and examples. Then practise them in a calm typing game.';
 const url = 'https://typpy.online/slang/ja/';
+const image = 'https://typpy.online/og/hero-tidy-ja.png';
 const keywords = 'japanese texting slang, japanese slang, gen z japanese slang, japanese line slang, りょ meaning, 草 meaning japanese, とりま meaning, それな meaning, learn japanese slang';
 
 const categories = [...new Set(WORDS.map(w => w.c))];
@@ -33,7 +34,7 @@ const faqs = [
 ];
 
 const schema = [
-  { '@context': 'https://schema.org', '@type': 'WebPage', name: title.split(' — ')[0], description, url, inLanguage: ['en', 'ja'] },
+  { '@context': 'https://schema.org', '@type': 'WebPage', name: title.split(' — ')[0], description, url, image, inLanguage: ['en', 'ja'] },
   {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -42,7 +43,7 @@ const schema = [
 ];
 ---
 
-<Layout title={title} description={description} url={url} keywords={keywords} schema={schema}>
+<Layout title={title} description={description} url={url} image={image} keywords={keywords} schema={schema}>
   <main class="flex-grow w-full px-6 md:px-12 py-section">
     <div class="max-w-3xl mx-auto pt-16 md:pt-24 space-y-12">
       <header>

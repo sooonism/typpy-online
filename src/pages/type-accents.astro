@@ -4,6 +4,7 @@ import Layout from '@/layouts/Layout.astro';
 const title = 'Type Accents Online: Spanish, French & German Characters — Typpy';
 const description = 'Click to copy á, é, ñ, ¿, ç, ü, ß and more, with the Windows and Mac shortcuts for typing Spanish, French and German accents on a normal keyboard. Free, no sign-up.';
 const url = 'https://typpy.online/type-accents/';
+const image = 'https://typpy.online/og/hero-tidy-es.png';
 const keywords = 'type spanish accents online, type spanish characters online, how to type accents, typing french characters with english keyboard, german umlaut keyboard, ñ keyboard shortcut';
 
 const langs = [
@@ -43,7 +44,7 @@ const faqs = [
 ];
 
 const schema = [
-  { '@context': 'https://schema.org', '@type': 'WebPage', name: title.split(' — ')[0], description, url, inLanguage: 'en' },
+  { '@context': 'https://schema.org', '@type': 'WebPage', name: title.split(' — ')[0], description, url, image, inLanguage: 'en' },
   {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -52,7 +53,7 @@ const schema = [
 ];
 ---
 
-<Layout title={title} description={description} url={url} keywords={keywords} schema={schema}>
+<Layout title={title} description={description} url={url} image={image} keywords={keywords} schema={schema}>
   <main class="flex-grow w-full px-6 md:px-12 py-section">
     <div class="max-w-3xl mx-auto pt-16 md:pt-24 space-y-12">
       <header>

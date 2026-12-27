@@ -3,7 +3,10 @@ title: "From Spanish to Japanese: Tidy Learns a Second Language"
 date: "2026-10-20"
 author: "Typpy Team"
 excerpt: "The Spanish version of Tidy was an experiment in learning vocabulary by typing. The idea carried over, so Tidy now has a Japanese version with 3,000 common words."
+image: "/og/Tidy_Japanese_20261020.png"
 ---
+
+![Tidy 日本語: 3,000 common Japanese words, typed in romaji](/og/Tidy_Japanese_20261020.png)
 
 ## It started with Spanish
 

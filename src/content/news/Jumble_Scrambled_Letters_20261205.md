@@ -3,7 +3,10 @@ title: "Scrambled Letters: Where the Famous Reading Trick Really Comes From"
 date: "2026-12-05"
 author: "Typpy Team"
 excerpt: "You have probably seen the paragraph with jumbled letters that you can still read. We looked into where it came from, what later research found, and why it made us want to build Jumble."
+image: "/og/Jumble_Scrambled_Letters_20261205.png"
 ---
+
+![Jumble: unscramble words with the first and last letters fixed](/og/Jumble_Scrambled_Letters_20261205.png)
 
 ## The paragraph everyone has seen
 

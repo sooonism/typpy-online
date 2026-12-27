@@ -4,6 +4,7 @@ import Layout from '@/layouts/Layout.astro';
 const title = 'A Calm Solitaire Alternative: Four Free Games With No Timer — Typpy';
 const description = 'Looking for a Solitaire alternative that is just as calm? Tidy, Mend, Words and Ladders and ZenType are free, quiet, no-timer games you play in your browser. No sign-up.';
 const url = 'https://typpy.online/solitaire-alternative/';
+const image = 'https://typpy.online/og/hero-solitaire-alternative.png';
 const keywords = 'solitaire alternative, games like solitaire, relaxing games like solitaire, calm games no timer, solitaire alternative no cards, quiet browser games, free relaxing games no sign up';
 
 const games = [
@@ -81,6 +82,7 @@ const schema = [
     name: title.split(' — ')[0],
     description,
     url,
+    image,
     inLanguage: 'en'
   },
   {
@@ -105,7 +107,7 @@ const schema = [
 ];
 ---
 
-<Layout title={title} description={description} url={url} keywords={keywords} schema={schema}>
+<Layout title={title} description={description} url={url} image={image} keywords={keywords} schema={schema}>
   <main class="flex-grow w-full px-6 md:px-12 py-section">
     <div class="max-w-3xl mx-auto pt-16 md:pt-24 space-y-12">
       <header>

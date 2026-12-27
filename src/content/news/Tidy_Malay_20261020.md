@@ -3,7 +3,10 @@ title: "Tidy Bahasa Melayu: Clear a Room of the 3000 Most Common Malay Words"
 date: "2026-10-20"
 author: "Typpy Team"
 excerpt: "After Spanish and Japanese, Tidy now has a Malay version. Same calm physics, no clock, and a pile made of the 3000 most common Malay words with English meanings."
+image: "/og/Tidy_Malay_20261020.png"
 ---
+
+![Tidy Bahasa Melayu: 3,000 everyday Malay words, with meanings](/og/Tidy_Malay_20261020.png)
 
 Tidy started as a calm, no-clock typing game: a pile of words drops into a room, you type them away one by one, and the pile quietly repeats a few words as it empties. That repetition is exactly what vocabulary needs, so we've already cloned it for [Spanish](/blog/Tidy_Spanish_20261020/) and [Japanese](/blog/Tidy_Japanese_20261020/).
 
