@@ -1,0 +1,135 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import alts from '@/data/alternatives.json';
+
+export function getStaticPaths() {
+  return alts.map(a => ({ params: { slug: a.slug }, props: { a } }));
+}
+
+const { a } = Astro.props;
+
+// Typpy games that can be picked; gif/png sizes match the files in /public/games.
+const typpy = {
+  tidy: { name: 'Tidy', href: '/games/tidy/', img: '/games/tidy.gif', w: 640, h: 360 },
+  mend: { name: 'Mend', href: '/games/mend/', img: '/games/mend.gif', w: 640, h: 360 },
+  'words-and-ladders': { name: 'Words and Ladders', href: '/games/words-and-ladders/', img: '/games/words-and-ladders.gif', w: 640, h: 360 },
+  jumble: { name: 'Jumble', href: '/games/jumble/', img: '/games/jumble.gif', w: 640, h: 360 },
+  zentype: { name: 'ZenType', href: '/games/zentype/', img: '/games/zentype.png', w: 960, h: 320 },
+  typefall: { name: 'TypeFall', href: '/games/typefall/', img: '/games/typefall.png', w: 960, h: 320 },
+  typerush: { name: 'Type Rush', href: '/games/typerush/', img: '/games/typerush.png', w: 960, h: 320 }
+};
+const picks = a.picks.map(p => ({ ...typpy[p.g], feel: p.feel }));
+
+const title = `${a.title} — Typpy`;
+const description = `${a.lede} Free, in your browser.`.slice(0, 300);
+const url = `https://typpy.online/${a.slug}-alternative/`;
+const keywords = `${a.name} alternative, games like ${a.name}, ${a.name} alternative free, relaxing games like ${a.name}, calm word games`;
+const faqs = a.faqs.map(([q, ans]) => ({ q, a: ans }));
+
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'WebPage', name: a.title, description, url, inLanguage: 'en' },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    itemListElement: picks.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g.name, url: `https://typpy.online${g.href}` }))
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } }))
+  }
+];
+const i = a.title.toLowerCase().indexOf(a.accent.toLowerCase());
+const before = a.title.slice(0, i), accent = a.title.slice(i, i + a.accent.length), after = a.title.slice(i + a.accent.length);
+---
+
+<Layout title={title} description={description} url={url} keywords={keywords} schema={schema}>
+  <main class="flex-grow w-full px-6 md:px-12 py-section">
+    <div class="max-w-3xl mx-auto pt-16 md:pt-24 space-y-12">
+      <header>
+        <p class="text-sm uppercase tracking-[0.28em] text-on-surface-variant mb-4">Type to chill</p>
+        <h1 class="text-4xl md:text-6xl font-black tracking-tight text-on-surface mb-6 leading-[1]">
+          {before}<span class="text-brand-red italic">{accent}</span>{after}
+        </h1>
+        <p class="text-lg text-on-surface font-semibold leading-relaxed mb-4">{a.lede}</p>
+        <p class="text-lg md:text-xl text-on-surface-variant leading-relaxed mb-8">
+          {a.name} and Typpy are different games, and we will not pretend otherwise. This is about what to play when you want the same kind of break.
+        </p>
+        <a href={picks[0].href} class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-brand-red text-white font-bold shadow-md hover:-translate-y-0.5 transition-transform">
+          <span class="material-symbols-outlined text-[18px]">play_arrow</span>
+          Play {picks[0].name}
+        </a>
+      </header>
+
+      <section>
+        <h2 class="text-2xl font-bold tracking-tight mb-4">What {a.name} is</h2>
+        <p class="text-on-surface-variant leading-relaxed mb-4">{a.what}</p>
+        <p class="text-on-surface-variant leading-relaxed mb-2">Why people like it:</p>
+        <ul class="list-disc pl-6 space-y-1 text-on-surface-variant leading-relaxed">
+          {a.love.map(l => <li>{l}</li>)}
+        </ul>
+      </section>
+
+      <section>
+        <h2 class="text-2xl font-bold tracking-tight mb-6">Typpy games with a similar feel</h2>
+        <ul class="space-y-8">
+          {picks.map(g => (
+            <li>
+              <a href={g.href} class="block">
+                <img src={g.img} alt={`${g.name} gameplay`} width={g.w} height={g.h} loading="lazy" class="w-full rounded-xl border border-outline-variant mb-3" />
+              </a>
+              <h3 class="font-bold text-on-surface text-xl"><a class="text-brand-red" href={g.href}>{g.name}</a></h3>
+              <p class="text-sm uppercase tracking-[0.2em] text-on-surface-variant my-1">Like {a.name}</p>
+              <p class="text-on-surface-variant leading-relaxed">{g.feel}.</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section>
+        <h2 class="text-2xl font-bold tracking-tight mb-4">{a.name} vs Typpy</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-on-surface-variant leading-relaxed">
+            <thead>
+              <tr class="text-on-surface">
+                <th class="py-2 pr-4 font-bold"></th>
+                <th class="py-2 pr-4 font-bold">{a.name}</th>
+                <th class="py-2 font-bold">Typpy</th>
+              </tr>
+            </thead>
+            <tbody>
+              {a.rows.map(([k, x, y]) => (
+                <tr class="border-t border-outline-variant align-top">
+                  <th class="py-2 pr-4 font-semibold text-on-surface">{k}</th>
+                  <td class="py-2 pr-4">{x}</td>
+                  <td class="py-2">{y}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="text-2xl font-bold tracking-tight mb-4">When {a.name} is still better</h2>
+        <p class="text-on-surface-variant leading-relaxed">{a.better}</p>
+      </section>
+
+      <section>
+        <h2 class="text-2xl font-bold tracking-tight mb-4">Questions</h2>
+        <div class="space-y-6">
+          {faqs.map(f => (
+            <div>
+              <h3 class="font-bold text-on-surface mb-1">{f.q}</h3>
+              <p class="text-on-surface-variant leading-relaxed">{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <p class="text-on-surface-variant leading-relaxed">
+        More like this: <a class="text-brand-red font-semibold" href="/alternatives/">all game alternatives</a> and the <a class="text-brand-red font-semibold" href="/games/">games catalogue</a>.
+      </p>
+    </div>
+  </main>
+</Layout>

@@ -1,0 +1,356 @@
+[
+  {
+    "slug": "wordle",
+    "name": "Wordle",
+    "title": "A Wordle Alternative With No Daily Limit",
+    "accent": "no daily limit",
+    "lede": "Wordle gives you one puzzle a day. If you finish it and want more of that quiet, guess-the-word feeling, Typpy has word games you can keep playing, with no account and no waiting for tomorrow.",
+    "what": "Wordle is a daily word puzzle: you get six guesses at one hidden five-letter word, and after each guess the letters are marked to show how close you were. Everyone gets the same word that day.",
+    "love": ["One short puzzle, so it never takes over your day", "The small hit of working out a word from clues", "A shared daily word to compare with friends"],
+    "picks": [
+      {"g": "jumble", "feel": "Working out a hidden word from partial clues, with a limited number of mistakes"},
+      {"g": "mend", "feel": "Spotting a word from its pieces, with no guess limit"},
+      {"g": "words-and-ladders", "feel": "A relaxed word game you can keep going with"}
+    ],
+    "rows": [
+      ["How many puzzles", "One a day", "As many as you like"],
+      ["Guess limit", "Six guesses", "Jumble: three lives. Mend: none"],
+      ["Clock", "No timer", "No timer"],
+      ["Shared daily word", "Yes", "No. Typpy has no daily puzzle"]
+    ],
+    "better": "If the shared daily word is the point, with friends comparing results each morning, Wordle is still the one. Typpy has no daily puzzle.",
+    "faqs": [
+      ["Is Jumble like Wordle?", "It has the same pleasure of working out a word, but the mechanic differs. In Jumble the first and last letters are fixed and the middle is shuffled, you type the answer, and a wrong answer costs one of three lives."],
+      ["Can I play more than one puzzle a day?", "Yes. Typpy has no daily limit, so you can play Jumble, Mend or Words and Ladders as often as you like."],
+      ["Is there a timer?", "No timer in Jumble, Mend or Words and Ladders."]
+    ]
+  },
+  {
+    "slug": "spelling-bee",
+    "name": "Spelling Bee",
+    "title": "A Spelling Bee Alternative You Can Play Any Time",
+    "accent": "any time",
+    "lede": "The daily Spelling Bee puzzle is a lovely slow word hunt. If you want that feeling outside the daily puzzle, Typpy has quiet word games with no daily reset and no sign-up.",
+    "what": "Spelling Bee is a daily word puzzle from The New York Times. You build words from seven letters arranged in a honeycomb, always using the centre letter, and your rank climbs as you find more words.",
+    "love": ["The slow hunt for one more word", "Ranks that make progress visible", "A puzzle you can return to through the day"],
+    "picks": [
+      {"g": "mend", "feel": "Finding word after word by spotting what fits, with no clock"},
+      {"g": "jumble", "feel": "Pulling real words out of a shuffle of letters"},
+      {"g": "words-and-ladders", "feel": "Chaining one word to the next"}
+    ],
+    "rows": [
+      ["Puzzles", "One a day", "As many as you like"],
+      ["What you do", "Build words from seven letters", "Rebuild or unscramble words, or chain them"],
+      ["Clock", "No timer", "No timer"],
+      ["Account", "Terms set by the publisher. Check them", "None needed"]
+    ],
+    "better": "Spelling Bee is a daily puzzle with a community around it, and Typpy has neither. If you love hunting for as many words as you can from a fixed set of letters, nothing on Typpy does exactly that.",
+    "faqs": [
+      ["Is Mend like Spelling Bee?", "They share the quiet pleasure of finding words. In Mend, words are cut into pieces and you type the ones you can rebuild; it is not about building words from a set of letters."],
+      ["Is there a daily puzzle on Typpy?", "No. You can start a new board or round whenever you like."],
+      ["Do I need an account?", "No. All of these Typpy games are free and need no sign-up."]
+    ]
+  },
+  {
+    "slug": "scrabble",
+    "name": "Scrabble and Words With Friends",
+    "title": "A Solo Alternative to Scrabble and Words With Friends",
+    "accent": "solo",
+    "lede": "Scrabble and Words With Friends are great with an opponent. When you just want the word-play without finding someone or waiting for their turn, Typpy has solo word games that start instantly.",
+    "what": "Scrabble is a board game on a 15 by 15 grid with 100 letter tiles, where players build crossing words for points. Words With Friends, which Zynga launched in 2009, is a turn-based mobile take on the same idea.",
+    "love": ["Making real words and scoring them", "The strategy of where to place a word", "Playing with friends"],
+    "picks": [
+      {"g": "words-and-ladders", "feel": "Chaining real words along a board, solo, with a dictionary check"},
+      {"g": "jumble", "feel": "Turning a jumble of letters into a real word"},
+      {"g": "mend", "feel": "Spotting words from pieces"}
+    ],
+    "rows": [
+      ["Players", "Usually two or more", "Solo"],
+      ["Waiting", "Turn-based play can mean waiting for the other player", "Starts instantly, nothing to wait for"],
+      ["Scoring strategy", "Tile values and board squares", "Not the focus. No tile or letter-value strategy"],
+      ["Clock", "Depends on how you play", "No timer in Words and Ladders, Jumble or Mend"]
+    ],
+    "better": "If you want an opponent, tile-scoring strategy or a game with friends, Scrabble and Words With Friends are the real thing. Typpy's games are solo and have no tile values.",
+    "faqs": [
+      ["Can I play Words and Ladders against someone?", "Not on the public page. Words and Ladders is a solo game on a snakes-and-ladders board."],
+      ["Does it check my words?", "Yes. Words and Ladders checks every word against a dictionary."],
+      ["Is it free?", "Yes. No sign-up or account."]
+    ]
+  },
+  {
+    "slug": "crossword",
+    "name": "Crossword",
+    "title": "A Crossword Alternative With No Clues to Decode",
+    "accent": "no clues to decode",
+    "lede": "If you like the quiet satisfaction of crosswords but not the cryptic clues, Typpy has word puzzles where the words are there to be found, and no clue to solve first.",
+    "what": "A crossword is a grid of white and black squares where you fill in crossing words from numbered clues.",
+    "love": ["Slowly filling a grid", "The click of a clue finally making sense", "A calm puzzle for a coffee break"],
+    "picks": [
+      {"g": "mend", "feel": "A quiet word puzzle that is slowly completed, with no clues needed"},
+      {"g": "jumble", "feel": "Working out a word from partial letters"},
+      {"g": "tidy", "feel": "A calm board that empties as you work"}
+    ],
+    "rows": [
+      ["Clues", "Written clues for every answer", "None. You work from the letters and pieces"],
+      ["General knowledge", "Often needed", "Not needed"],
+      ["Clock", "No timer in most", "No timer"],
+      ["Ending", "Grid full", "Board empty, or run finished"]
+    ],
+    "better": "If you enjoy wordplay in clues and filling a grid, a crossword is the real thing. Typpy has no clues.",
+    "faqs": [
+      ["Are there clues in Mend?", "No. Mend shows word pieces on a board and you work out which words they make."],
+      ["Do I need good vocabulary?", "A good everyday vocabulary helps, but Mend uses a curated list of everyday words and has an unlimited Hint button."],
+      ["Is there a timer?", "No."]
+    ]
+  },
+  {
+    "slug": "boggle",
+    "name": "Boggle",
+    "title": "A Boggle Alternative Without the Countdown",
+    "accent": "without the countdown",
+    "lede": "Boggle is a rush to find words before the sand runs out. If you like spotting words in a tangle of letters but not the race, Typpy has the calm version.",
+    "what": "Boggle, first published in 1973, is played on a 4 by 4 tray of letter dice. Players find words in the grid before a timer of around three minutes runs out.",
+    "love": ["Spotting words hidden in a mess of letters", "The pressure and thrill of the timer", "Comparing lists with other players"],
+    "picks": [
+      {"g": "mend", "feel": "Spotting words hidden in a scatter of pieces, with no clock"},
+      {"g": "jumble", "feel": "Pulling a word out of shuffled letters"}
+    ],
+    "rows": [
+      ["Clock", "About three minutes a round", "None"],
+      ["Players", "Usually a group", "Solo"],
+      ["Finding words", "Trace paths through a 4 by 4 grid", "Rebuild or unscramble words"],
+      ["Pressure", "Part of the fun", "Deliberately not there"]
+    ],
+    "better": "Boggle is a group game and the timer is the point. If you like racing others to the most words, Typpy's calm solo games will feel slow.",
+    "faqs": [
+      ["Is there a grid of letters in Typpy?", "Not like Boggle's. Mend scatters word pieces across a board, and Jumble shows one shuffled word at a time."],
+      ["Is it timed?", "No. There is no clock in Mend or Jumble."],
+      ["Can I play with friends?", "The public Typpy word games are solo."]
+    ]
+  },
+  {
+    "slug": "word-search",
+    "name": "Word Search",
+    "title": "A Word Search Alternative You Type",
+    "accent": "you type",
+    "lede": "Word searches are a gentle way to switch off. If you enjoy the quiet scan for words but want something fresh, Typpy's calm word games give you the same unhurried hunt.",
+    "what": "A word search is a grid of letters with a list of hidden words that you find in straight lines, across, down or diagonally.",
+    "love": ["The slow, meditative scan", "Crossing words off a list", "No pressure and no losing"],
+    "picks": [
+      {"g": "mend", "feel": "Scanning a scatter of pieces for the ones that fit, no clock"},
+      {"g": "tidy", "feel": "Working through a pile one word at a time until it is clear"}
+    ],
+    "rows": [
+      ["Word list", "Given to you", "Mend has 12 hidden words per board; you work them out"],
+      ["How you play", "Circle or drag across letters", "Type the word"],
+      ["Clock", "Usually none", "None"],
+      ["Losing", "Cannot lose", "Mend and Tidy: no game over"]
+    ],
+    "better": "If you want the physical feel of circling words on paper or a printable puzzle, a word search is better. Typpy is a typing game.",
+    "faqs": [
+      ["Do I get a list of words to find?", "In Mend you are not given a list. There are 12 hidden words per board, shown as pieces, and the progress bar shows how many are left."],
+      ["Can I print it?", "No."],
+      ["Is it free?", "Yes, with no sign-up."]
+    ]
+  },
+  {
+    "slug": "mahjong",
+    "name": "Mahjong Solitaire",
+    "title": "A Mahjong Solitaire Alternative With Words Instead of Tiles",
+    "accent": "words instead of tiles",
+    "lede": "Mahjong solitaire is about clearing a board, pair by pair. Typpy's Tidy and Mend give you the same satisfaction of an emptying board, with words.",
+    "what": "Mahjong solitaire is a single-player matching game: you remove all 144 tiles by matching identical free pairs. A tile is free when it is not covered and has an open side. Some versions let you lose when no pairs are left.",
+    "love": ["The satisfaction of clearing every tile", "Spotting pairs", "A calm solo break"],
+    "picks": [
+      {"g": "tidy", "feel": "Clearing a whole pile of words until the room is empty, with no game over"},
+      {"g": "mend", "feel": "Pieces that find each other and drift away"}
+    ],
+    "rows": [
+      ["Goal", "Remove all tiles", "Empty the room or board"],
+      ["Can you get stuck", "Yes, when no pairs remain", "No. Tidy and Mend cannot be lost"],
+      ["What you handle", "Tiles, matched by sight", "Words, typed on a keyboard"],
+      ["Clock", "Often untimed", "None"]
+    ],
+    "better": "If you like the look of the tiles and matching by sight, with no typing, mahjong solitaire is better. Typpy needs a keyboard.",
+    "faqs": [
+      ["Is Tidy like Mahjong solitaire?", "In feel, yes: a pile you slowly clear. In rules it is different: you type each word to clear it, and every copy of that word goes at once."],
+      ["Can I get stuck?", "No. Tidy ends when the room is empty, and nothing in it can be blocked."],
+      ["Is there a timer?", "No."]
+    ]
+  },
+  {
+    "slug": "sudoku",
+    "name": "Sudoku",
+    "title": "A Sudoku Alternative for When You Want Words",
+    "accent": "words",
+    "lede": "Sudoku is a quiet, solo, no-clock puzzle. If you want that mood but fancy words over numbers, Typpy's calm games are made for it.",
+    "what": "Sudoku is a logic puzzle on a 9 by 9 grid: every row, column and 3 by 3 box has to contain the digits 1 to 9 once each. There is no maths, only deduction.",
+    "love": ["Quiet, focused thinking", "Working something out step by step", "A solo puzzle with a clear finish"],
+    "picks": [
+      {"g": "mend", "feel": "A quiet puzzle where each solved piece makes the next easier"},
+      {"g": "tidy", "feel": "A slow clear-the-board rhythm"}
+    ],
+    "rows": [
+      ["Type of thinking", "Logic and deduction", "Vocabulary and pattern spotting"],
+      ["Stuck", "Possible, if you cannot find the next step", "Mend has a free Hint button"],
+      ["Clock", "Usually none", "None"],
+      ["Ending", "Grid completed", "Board empty"]
+    ],
+    "better": "If you enjoy pure logic with no language, Sudoku is the better puzzle. Typpy's games are about words.",
+    "faqs": [
+      ["Is Mend a logic puzzle?", "Partly. Each word you rebuild removes its pieces and makes the rest easier, but it is mainly about spotting words."],
+      ["Does Typpy have number puzzles?", "No."],
+      ["Do I need a big vocabulary?", "Everyday words are enough in Mend and Tidy."]
+    ]
+  },
+  {
+    "slug": "minesweeper",
+    "name": "Minesweeper",
+    "title": "A Minesweeper Alternative Where Nothing Explodes",
+    "accent": "nothing explodes",
+    "lede": "Minesweeper is about careful, quiet clearing, until it is not. If you like the clearing but not the sudden loss, Typpy's Tidy and Mend let you clear a board with no way to blow up.",
+    "what": "Minesweeper is a puzzle on a grid with hidden mines. You reveal squares, the numbers show how many mines are next to each one, and you win by revealing every safe square. Reveal a mine and you lose.",
+    "love": ["Slowly working out where the danger is", "The clean sweep at the end", "A solo puzzle with real tension"],
+    "picks": [
+      {"g": "tidy", "feel": "Clearing a whole board, one word at a time, with no way to lose"},
+      {"g": "mend", "feel": "A quiet puzzle where careful spotting is rewarded"}
+    ],
+    "rows": [
+      ["Losing", "One wrong square ends the game", "No game over in Tidy or Mend"],
+      ["Thinking", "Logic and some guessing", "Spotting words"],
+      ["Clock", "A timer is often shown", "None"],
+      ["Tension", "Part of the appeal", "Deliberately low"]
+    ],
+    "better": "If you like logic with a bit of danger, Minesweeper is the better game. Typpy's calm games have no risk.",
+    "faqs": [
+      ["Can I lose in Tidy?", "No. There is no timer, score or game over; the round ends when the room is empty."],
+      ["Is Mend a logic puzzle like Minesweeper?", "It is more about spotting words than deducing positions."],
+      ["Do I need to type fast?", "No. Both games have no clock."]
+    ]
+  },
+  {
+    "slug": "2048",
+    "name": "2048",
+    "title": "A 2048 Alternative With Words",
+    "accent": "words",
+    "lede": "2048 is satisfying because every move builds on the last. Typpy's Jumble gives you that sense of climbing, with words that grow longer instead of numbers that grow bigger.",
+    "what": "2048, made by Gabriele Cirulli in 2014, is played on a 4 by 4 grid. You slide tiles, equal numbers merge into their sum, and you aim for a tile of 2048. The game ends when no move is left.",
+    "love": ["The feeling of climbing", "One more move", "Quick, simple controls"],
+    "picks": [
+      {"g": "jumble", "feel": "Climbing from 6-letter words up to 13, with each solve making the next word longer"},
+      {"g": "tidy", "feel": "A pile that steadily narrows toward the end"}
+    ],
+    "rows": [
+      ["Progress", "Bigger numbers", "Longer words in Jumble"],
+      ["Ending", "No moves left, or you reach 2048 and keep going", "Jumble: three lives, or reach 13 letters"],
+      ["Controls", "Swipes or arrow keys", "Typing"],
+      ["Clock", "None", "None"]
+    ],
+    "better": "If you like swiping and number play, 2048 is quicker and simpler to pick up. Typpy needs a keyboard.",
+    "faqs": [
+      ["Can I lose Jumble?", "Yes. You have three lives, and a wrong answer costs one."],
+      ["Is there a timer?", "No."],
+      ["Does it work on a phone?", "Yes, though a physical keyboard is more comfortable."]
+    ]
+  },
+  {
+    "slug": "tetris",
+    "name": "Tetris",
+    "title": "A Tetris Alternative With Falling Words",
+    "accent": "falling words",
+    "lede": "Tetris is about things falling and you keeping the pile under control. Typpy has two takes on that: TypeFall, a timed falling-words game, and Tidy, which lets the pile settle and has no clock.",
+    "what": "Tetris, created by Alexey Pajitnov in 1984, drops shapes into a well. You steer and rotate them to complete lines, and the game ends when the stack reaches the top.",
+    "love": ["The flow of fitting pieces", "Speed and reflexes", "Clearing a stack"],
+    "picks": [
+      {"g": "typefall", "feel": "Words fall and you clear them by typing, against the clock. This one is timed"},
+      {"g": "tidy", "feel": "A pile of words you clear one at a time, with no clock"}
+    ],
+    "rows": [
+      ["Falling pieces", "Blocks you steer", "Words you type"],
+      ["Clock and speed", "Speeds up as you go", "TypeFall: timed. Tidy: none"],
+      ["Losing", "When the stack tops out", "TypeFall: yes. Tidy: no"],
+      ["Controls", "Move and rotate", "Typing only"]
+    ],
+    "better": "If you want fast block-fitting action, Tetris is the original and nothing on Typpy replaces it. Typpy's games are typing games.",
+    "faqs": [
+      ["Which game is closest to Tetris?", "TypeFall, in that words fall and you race to clear them. It is timed."],
+      ["Is there a calm option?", "Yes. Tidy has no timer, no score and no game over."],
+      ["Do I need to type fast?", "In TypeFall it helps. In Tidy there is no clock."]
+    ]
+  },
+  {
+    "slug": "candy-crush",
+    "name": "Candy Crush",
+    "title": "A Candy Crush Alternative With No Lives to Wait For",
+    "accent": "no lives to wait for",
+    "lede": "If you like the clearing and matching of Candy Crush but not the pressure to keep going, Typpy's Tidy and Mend have no lives, no purchases and no sign-up.",
+    "what": "Candy Crush Saga, from King, is a match-three puzzle: you swap sweets to line up three or more of a kind and clear them, level after level. It is free to play with optional purchases.",
+    "love": ["The satisfying clear and cascade", "Short levels", "Steady progress"],
+    "picks": [
+      {"g": "tidy", "feel": "Clearing a board and watching things tumble into place"},
+      {"g": "mend", "feel": "Pieces that glow, slide together and drift away"}
+    ],
+    "rows": [
+      ["Cost", "Free with optional purchases", "Free. Supported by ads"],
+      ["Levels", "Hundreds of numbered levels", "Rooms and boards you start whenever you like"],
+      ["Losing", "Levels can be failed", "Tidy and Mend: no game over"],
+      ["Account", "Optional sign-in", "None"]
+    ],
+    "better": "If you want colourful match-three action with levels, power-ups and progress, Candy Crush is better. Typpy's games are simpler and use words.",
+    "faqs": [
+      ["Does Typpy have levels?", "No. Tidy lets you pick a room size, and Mend gives you batches of 12 words."],
+      ["Are there purchases?", "No. Typpy is free and supported by ads."],
+      ["Is there a timer?", "No timer in Tidy or Mend."]
+    ]
+  },
+  {
+    "slug": "typeracer",
+    "name": "TypeRacer",
+    "title": "A TypeRacer Alternative With No Race",
+    "accent": "no race",
+    "lede": "TypeRacer is about speed against other people. If you want to type for the enjoyment of it, Typpy has typing games with no opponents, no clock and no sign-up.",
+    "what": "TypeRacer is a multiplayer online typing game: you race other players to type a passage, and you have to correct your mistakes as you go. The fastest typist wins.",
+    "love": ["Racing real people", "Seeing your speed improve", "Competitions and rankings"],
+    "picks": [
+      {"g": "zentype", "feel": "Typing a passage at your own pace, with no race and no leaderboard"},
+      {"g": "typerush", "feel": "A fast arcade typing challenge, solo, if you want pressure without opponents"}
+    ],
+    "rows": [
+      ["Opponents", "Racing other players", "None. ZenType and Type Rush are solo"],
+      ["Clock", "A race", "ZenType: no countdown. Type Rush: timed"],
+      ["Rankings", "Yes", "ZenType: no leaderboard"],
+      ["Account", "Races can be played without registering", "None"]
+    ],
+    "better": "If you want to compete against other people, TypeRacer is better. Typpy's public games are solo.",
+    "faqs": [
+      ["Does ZenType show my speed?", "Yes. You see words per minute and accuracy when you finish, but there is no countdown."],
+      ["Can I race friends on Typpy?", "Not on the public games."],
+      ["Is it free?", "Yes."]
+    ]
+  },
+  {
+    "slug": "monkeytype",
+    "name": "Monkeytype",
+    "title": "A Simple Monkeytype Alternative",
+    "accent": "simple",
+    "lede": "Monkeytype is a powerful typing test with a lot of settings. If you want something simple and calm, ZenType has no countdown, no leaderboard and nothing to configure.",
+    "what": "Monkeytype is a minimalist, customisable typing test with a lot of modes and themes, including a zen mode.",
+    "love": ["A clean, focused interface", "Lots of customisation", "Tracking progress over time"],
+    "picks": [
+      {"g": "zentype", "feel": "A calm, untimed passage and a summary when you finish"},
+      {"g": "tidy", "feel": "Typing as a game, with no score and no timer"}
+    ],
+    "rows": [
+      ["Settings", "Many modes and themes", "Very few"],
+      ["Clock", "Timed modes and others", "No countdown in ZenType"],
+      ["Leaderboard", "Yes", "None in ZenType"],
+      ["Account", "Optional, for tracking", "None"]
+    ],
+    "better": "If you want detailed stats, customisation and a serious practice tool, Monkeytype is better. Typpy is lighter and more casual.",
+    "faqs": [
+      ["Is ZenType a typing test?", "It is a calm typing test with no countdown. You see WPM and accuracy when you finish."],
+      ["Does Typpy save my stats?", "ZenType does not need an account, and no results are tied to one."],
+      ["Which is better for learning?", "Monkeytype for serious practice. ZenType or Tidy if you want it to feel like play."]
+    ]
+  }
+]

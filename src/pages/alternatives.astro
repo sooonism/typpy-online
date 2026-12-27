@@ -1,0 +1,36 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import alts from '@/data/alternatives.json';
+
+const title = 'Calm Alternatives to Popular Games — Typpy';
+const description = 'Looking for something like Solitaire, Wordle, Tetris or Sudoku, but calmer? Typpy is a free set of quiet word and typing games. Pick the game you like and see what to play instead.';
+const url = 'https://typpy.online/alternatives/';
+const links = [
+  { href: '/solitaire-alternative/', name: 'Solitaire' },
+  ...alts.map(a => ({ href: `/${a.slug}-alternative/`, name: a.name }))
+];
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Calm alternatives to popular games', description, url, inLanguage: 'en' },
+  { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: links.map((l, i) => ({ '@type': 'ListItem', position: i + 1, name: `${l.name} alternative`, url: `https://typpy.online${l.href}` })) }
+];
+---
+
+<Layout title={title} description={description} url={url} keywords="game alternatives, games like solitaire, calm games, relaxing word games" schema={schema}>
+  <main class="flex-grow w-full px-6 md:px-12 py-section">
+    <div class="max-w-3xl mx-auto pt-16 md:pt-24 space-y-8">
+      <header>
+        <h1 class="text-4xl md:text-6xl font-black tracking-tight text-on-surface mb-6 leading-[1]">
+          Games like the ones you love, <span class="text-brand-red italic">calmer</span>
+        </h1>
+        <p class="text-lg text-on-surface-variant leading-relaxed">
+          Typpy is a set of quiet word and typing games. Pick a game you already play and see which Typpy game feels closest, and when the original is still the better choice.
+        </p>
+      </header>
+      <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {links.map(l => (
+          <li><a class="text-brand-red font-semibold" href={l.href}>{l.name} alternative</a></li>
+        ))}
+      </ul>
+    </div>
+  </main>
+</Layout>

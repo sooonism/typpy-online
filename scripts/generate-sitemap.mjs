@@ -53,6 +53,9 @@ async function collectPages() {
     } catch (e) {}
     pages.push({ url, lastmod });
   }
+  // dynamic routes are skipped above; add the [slug]-alternative pages from the data file
+  const alts = JSON.parse(await fs.readFile(path.join(process.cwd(), 'src/data/alternatives.json'), 'utf8'));
+  for (const a of alts) pages.push({ url: `/${a.slug}-alternative/`, lastmod: isoDate(new Date()) });
   return pages;
 }
 
