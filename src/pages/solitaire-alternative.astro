@@ -1,0 +1,194 @@
+---
+import Layout from '@/layouts/Layout.astro';
+
+const title = 'A Calm Solitaire Alternative: Four Free Games With No Timer — Typpy';
+const description = 'Looking for a Solitaire alternative that is just as calm? Tidy, Mend, Words and Ladders and ZenType are free, quiet, no-timer games you play in your browser. No sign-up.';
+const url = 'https://typpy.online/solitaire-alternative/';
+const keywords = 'solitaire alternative, games like solitaire, relaxing games like solitaire, calm games no timer, solitaire alternative no cards, quiet browser games, free relaxing games no sign up';
+
+const games = [
+  {
+    href: '/games/tidy/',
+    name: 'Tidy',
+    gif: '/games/tidy.gif',
+    feel: 'Clearing a board',
+    blurb: 'A pile of words drops into a room and you clear it by typing each one. The vocabulary narrows until the last word empties the room. Also in Spanish, Japanese, Chinese and Malay.'
+  },
+  {
+    href: '/games/mend/',
+    name: 'Mend',
+    gif: '/games/mend.gif',
+    feel: 'Putting pieces back together',
+    blurb: 'Words are broken into pieces and scattered on a board. Spot the ones that fit, type the word, and watch them slide together and drift away.'
+  },
+  {
+    href: '/games/words-and-ladders/',
+    name: 'Words and Ladders',
+    gif: '/games/words-and-ladders.gif',
+    feel: 'Moving along a board to a goal',
+    blurb: 'A snakes-and-ladders board where each word starts with the last letter of the one before. Ride the links up to the crown.'
+  },
+  {
+    href: '/games/zentype/',
+    name: 'ZenType',
+    gif: '/games/zentype.png',
+    feel: 'A quiet, steady rhythm',
+    blurb: 'Type a short passage at your own pace. There is no countdown and no leaderboard; your speed and accuracy show when you finish.'
+  }
+];
+
+const rows = [
+  ['Clock', 'Usually a move counter or a timer for scoring', 'No countdown in any of the four'],
+  ['Can you lose?', 'Yes, a deal can be unwinnable', 'No game over. Tidy, Mend and Words and Ladders end when the board is clear'],
+  ['What you handle', 'Cards, dragged one at a time', 'Words, typed on a keyboard'],
+  ['Account', 'Often optional, sometimes pushed', 'None. Free, no sign-up'],
+  ['Ads', 'Common', 'Yes. Typpy is supported by ads'],
+  ['Side effect', 'None', 'Better typing, and vocabulary in the Tidy language versions'],
+  ['Phone', 'Yes', 'Yes. Tap the screen to bring up the keyboard']
+];
+
+const faqs = [
+  {
+    q: 'Is this a card game like Solitaire?',
+    a: 'No. These are word games you play by typing. They give a similar feeling to Solitaire (a quiet solo break, steady small wins, a board you finish clearing) without cards.'
+  },
+  {
+    q: 'Which game is closest to Solitaire?',
+    a: 'Tidy and Mend. In both you work through a board one piece at a time until it is empty, and neither has a clock or a way to lose.'
+  },
+  {
+    q: 'Are all four games really untimed?',
+    a: 'Yes. None has a countdown. ZenType does show your words per minute and accuracy when you finish, but it never ends a round on a clock. Typpy also has timed games, such as TypeFall and Type Rush, which are not part of this page.'
+  },
+  {
+    q: 'Do I need to be a fast typist?',
+    a: 'No. There is no clock to beat, so you can type as slowly as you like.'
+  },
+  {
+    q: 'Do I need an account?',
+    a: 'No. All four are free and run in your browser with no sign-up.'
+  },
+  {
+    q: 'When is Solitaire still the better choice?',
+    a: 'When you want cards, or do not want to use a keyboard. Typpy is an alternative, not a replacement.'
+  }
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title.split(' — ')[0],
+    description,
+    url,
+    inLanguage: 'en'
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    itemListElement: games.map((g, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: g.name,
+      url: `https://typpy.online${g.href}`
+    }))
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map(f => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a }
+    }))
+  }
+];
+---
+
+<Layout title={title} description={description} url={url} keywords={keywords} schema={schema}>
+  <main class="flex-grow w-full px-6 md:px-12 py-section">
+    <div class="max-w-3xl mx-auto pt-16 md:pt-24 space-y-12">
+      <header>
+        <p class="text-sm uppercase tracking-[0.28em] text-on-surface-variant mb-4">Type to chill</p>
+        <h1 class="text-4xl md:text-6xl font-black tracking-tight text-on-surface mb-6 leading-[1]">
+          A calm Solitaire alternative <span class="text-brand-red italic">you type</span>
+        </h1>
+        <p class="text-lg text-on-surface font-semibold leading-relaxed mb-4">
+          If you like Solitaire for the quiet, the small wins and the satisfaction of a cleared board, these four free games give you the same feeling with words instead of cards. No timer, no account.
+        </p>
+        <p class="text-lg md:text-xl text-on-surface-variant leading-relaxed mb-8">
+          They are not card games, and we will not pretend otherwise. They are what to play when you want that same calm break and fancy something different.
+        </p>
+        <a href="/games/tidy/" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-brand-red text-white font-bold shadow-md hover:-translate-y-0.5 transition-transform">
+          <span class="material-symbols-outlined text-[18px]">play_arrow</span>
+          Play Tidy
+        </a>
+      </header>
+
+      <section>
+        <h2 class="text-2xl font-bold tracking-tight mb-6">Four games, no clock</h2>
+        <ul class="space-y-8">
+          {games.map(g => (
+            <li>
+              <a href={g.href} class="block">
+                <img src={g.gif} alt={`${g.name} gameplay`} width={g.gif.endsWith(".png") ? 960 : 640} height={g.gif.endsWith(".png") ? 320 : 360} loading="lazy" class="w-full rounded-xl border border-outline-variant mb-3" />
+              </a>
+              <h3 class="font-bold text-on-surface text-xl">
+                <a class="text-brand-red" href={g.href}>{g.name}</a>
+              </h3>
+              <p class="text-sm uppercase tracking-[0.2em] text-on-surface-variant my-1">Like Solitaire: {g.feel}</p>
+              <p class="text-on-surface-variant leading-relaxed">{g.blurb}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section>
+        <h2 class="text-2xl font-bold tracking-tight mb-4">Solitaire vs Typpy's no-timer games</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-on-surface-variant leading-relaxed">
+            <thead>
+              <tr class="text-on-surface">
+                <th class="py-2 pr-4 font-bold"></th>
+                <th class="py-2 pr-4 font-bold">Solitaire</th>
+                <th class="py-2 font-bold">Typpy</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map(([k, a, b]) => (
+                <tr class="border-t border-outline-variant align-top">
+                  <th class="py-2 pr-4 font-semibold text-on-surface">{k}</th>
+                  <td class="py-2 pr-4">{a}</td>
+                  <td class="py-2">{b}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="text-2xl font-bold tracking-tight mb-4">When Solitaire is still better</h2>
+        <p class="text-on-surface-variant leading-relaxed">
+          If you want real cards, or you would rather not use a keyboard, stay with Solitaire. Typpy is an alternative for when you want the same calm in a different shape.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-2xl font-bold tracking-tight mb-4">Questions</h2>
+        <div class="space-y-6">
+          {faqs.map(f => (
+            <div>
+              <h3 class="font-bold text-on-surface mb-1">{f.q}</h3>
+              <p class="text-on-surface-variant leading-relaxed">{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <p class="text-on-surface-variant leading-relaxed">
+        More in the <a class="text-brand-red font-semibold" href="/games/">games catalogue</a>, or read about <a class="text-brand-red font-semibold" href="/tidy/">Tidy</a>, <a class="text-brand-red font-semibold" href="/mend/">Mend</a> and <a class="text-brand-red font-semibold" href="/words-and-ladders/">Words and Ladders</a>.
+      </p>
+    </div>
+  </main>
+</Layout>
